@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sport Santé — Gestion des inscriptions</title>
+<style>
+  :root{
+    --bg:#f4f6f3; --paper:#ffffff; --ink:#15211c; --ink-soft:#4a5a52;
+    --line:#e2e8e2; --line-strong:#cdd8cf;
+    --green:#1f8a5b; --green-soft:#e7f4ec; --green-deep:#15643f;
+    --orange:#d98324; --orange-soft:#fcf0e0;
+    --red:#c0392b; --red-soft:#fbe9e7;
+    --blue:#2f6f9e; --blue-soft:#e8f1f8;
+    --shadow:0 1px 2px rgba(20,40,30,.06), 0 8px 24px rgba(20,40,30,.06);
+    --radius:14px; --radius-sm:9px;
+    --sans:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.01em}
+  button{font-family:inherit;font-size:inherit;cursor:pointer}
+  input,select{font-family:inherit;font-size:inherit}
+  a{color:var(--green-deep)}
+
+  /* ---------- Header ---------- */
+  header{position:sticky;top:0;z-index:40;background:var(--green-deep);color:#fff;box-shadow:var(--shadow)}
+  .head-in{max-width:1240px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;gap:18px}
+  .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+  .brand .mark{width:38px;height:38px;border-radius:11px;background:#fff;display:grid;place-items:center;flex:none}
+  .brand .mark svg{width:24px;height:24px}
+  .brand h1{font-size:18px;color:#fff;line-height:1.1}
+  .brand .sub{font-size:12.5px;color:#bfe0cd;font-weight:500}
+  .head-actions{display:flex;gap:9px;align-items:center}
+  .saved{font-size:12px;color:#bfe0cd;margin-right:4px;white-space:nowrap}
+
+  .btn{border:1px solid transparent;border-radius:10px;padding:9px 15px;font-weight:600;display:inline-flex;align-items:center;gap:7px;background:#fff;color:var(--ink);transition:.13s;white-space:nowrap}
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn svg{width:16px;height:16px}
+  .btn-ghost{background:rgba(255,255,255,.13);color:#fff;border-color:rgba(255,255,255,.28)}
+  .btn-ghost:hover{background:rgba(255,255,255,.22)}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-primary:hover{background:#1a7a50}
+  .btn-soft{background:var(--green-soft);color:var(--green-deep);border-color:#cbe6d6}
+  .btn-soft:hover{background:#daeede}
+  .btn-danger{background:#fff;color:var(--red);border-color:#f0c8c2}
+  .btn-danger:hover{background:var(--red-soft)}
+  .btn-sm{padding:6px 11px;border-radius:8px;font-size:13.5px}
+  .btn-icon{padding:7px;border-radius:8px;background:transparent;border-color:transparent;color:var(--ink-soft)}
+  .btn-icon:hover{background:var(--line)}
+
+  /* ---------- Tabs ---------- */
+  nav.tabs{max-width:1240px;margin:0 auto;padding:0 22px;display:flex;gap:4px}
+  .tab{background:none;border:none;color:#bfe0cd;font-weight:600;padding:11px 16px;border-radius:10px 10px 0 0;position:relative;top:1px}
+  .tab.active{background:var(--bg);color:var(--green-deep)}
+  .tab:hover:not(.active){color:#fff}
+  .tab .count{display:inline-block;margin-left:6px;background:rgba(255,255,255,.18);border-radius:20px;padding:1px 8px;font-size:12px}
+  .tab.active .count{background:var(--green-soft)}
+
+  main{max-width:1240px;margin:0 auto;padding:24px 22px 64px}
+  .view{display:none;animation:fade .2s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---------- Cards & stats ---------- */
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+  .stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+  .stat .num{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1}
+  .stat .lbl{font-size:13px;color:var(--ink-soft);margin-top:6px;font-weight:500}
+  .stat.warn .num{color:var(--orange)} .stat.bad .num{color:var(--red)} .stat.ok .num{color:var(--green)}
+  .stat.click{cursor:pointer;transition:.13s} .stat.click:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+
+  .section-title{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
+  .section-title h2{font-size:18px}
+  .section-title .hint{font-size:13px;color:var(--ink-soft);font-weight:500}
+
+  /* ---------- Gauges ---------- */
+  .gauges{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .gauge{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px;box-shadow:var(--shadow)}
+  .gauge .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:11px}
+  .gauge .nm{font-weight:650;font-size:14.5px}
+  .gauge .day{font-size:12px;color:var(--ink-soft);font-weight:500;text-transform:capitalize}
+  .gauge .badge{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;flex:none}
+  .bar{height:11px;background:#eef2ee;border-radius:20px;overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:20px;transition:width .4s ease}
+  .gauge .meta{display:flex;justify-content:space-between;margin-top:9px;font-size:13px}
+  .gauge .meta b{font-weight:700}
+  .g-green .badge{background:var(--green-soft);color:var(--green-deep)} .g-green .bar>i{background:var(--green)}
+  .g-orange .badge{background:var(--orange-soft);color:#9a5b13} .g-orange .bar>i{background:var(--orange)}
+  .g-red .badge{background:var(--red-soft);color:var(--red)} .g-red .bar>i{background:var(--red)}
+  .g-empty .badge{background:var(--line);color:var(--ink-soft)} .g-empty .bar>i{background:var(--line-strong)}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .search{position:relative;flex:1;min-width:200px}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--ink-soft)}
+  .search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line-strong);border-radius:10px;background:var(--paper)}
+  .search input:focus{outline:2px solid var(--green);outline-offset:-1px;border-color:var(--green)}
+  select.filter{padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--paper);color:var(--ink);font-weight:500}
+  select.filter:focus{outline:2px solid var(--green);outline-offset:-1px}
+
+  /* ---------- Table ---------- */
+  .tbl-wrap{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto}
+  table{border-collapse:collapse;width:100%;font-size:13.5px}
+  thead th{background:#f0f4f0;text-align:left;font-weight:650;color:var(--ink-soft);padding:11px 12px;position:sticky;top:0;white-space:nowrap;border-bottom:1px solid var(--line)}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#f8faf8}
+  .nm-cell{font-weight:650;white-space:nowrap}
+  .nm-cell .pre{font-weight:500;color:var(--ink-soft)}
+  .tel{white-space:nowrap;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+  .chip.ok{background:var(--green-soft);color:var(--green-deep)}
+  .chip.no{background:#f0f2f0;color:#8a978f}
+  .chip.warn{background:var(--orange-soft);color:#9a5b13}
+  .chip.bad{background:var(--red-soft);color:var(--red)}
+  .chip.act{background:var(--blue-soft);color:var(--blue);max-width:230px;overflow:hidden;text-overflow:ellipsis}
+  .dossier{display:inline-flex;gap:3px}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .dot.on{background:var(--green)} .dot.off{background:#dde3dd;border:1px solid #cdd6cd}
+  .row-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .btn-xs{padding:5px 10px;border-radius:8px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;border:1px solid transparent}
+  .btn-xs svg{width:14px;height:14px}
+  .btn-edit{background:var(--green-soft);color:var(--green-deep);border-color:#cbe6d6}
+  .btn-edit:hover{background:#d7ebdf}
+  .btn-fiche{background:var(--blue-soft);color:var(--blue);border-color:#cfe0ee}
+  .btn-fiche:hover{background:#dcebf6}
+  .btn-del{background:#fff;color:var(--red);border-color:#f0c8c2}
+  .btn-del:hover{background:var(--red-soft)}
+  .help-line{display:flex;align-items:center;gap:8px;background:var(--green-soft);border:1px solid #cbe6d6;border-radius:11px;padding:9px 14px;margin-bottom:14px;font-size:13px;color:var(--green-deep)}
+  .help-line svg{width:17px;height:17px;flex:none}
+  .empty-state{text-align:center;padding:54px 20px;color:var(--ink-soft)}
+  .empty-state svg{width:46px;height:46px;color:var(--line-strong);margin-bottom:10px}
+
+  /* ---------- Modal ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(15,30,22,.42);backdrop-filter:blur(2px);z-index:60;display:none;align-items:flex-start;justify-content:center;padding:34px 16px;overflow:auto}
+  .overlay.show{display:flex}
+  .modal{background:var(--paper);border-radius:18px;width:100%;max-width:680px;box-shadow:0 20px 60px rgba(10,25,18,.3);animation:pop .2s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line)}
+  .modal-head h3{font-size:17px}
+  .modal-body{padding:20px 22px;max-height:calc(100vh - 220px);overflow:auto}
+  .modal-foot{padding:15px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
+  .field input[type=text],.field input[type=tel],.field input[type=date],.field select{width:100%;padding:9px 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--paper);color:var(--ink)}
+  .field input:focus,.field select:focus{outline:2px solid var(--green);outline-offset:-1px;border-color:var(--green)}
+  .fieldset{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  .fieldset legend{font-size:12.5px;font-weight:700;color:var(--green-deep);padding:0 7px;text-transform:uppercase;letter-spacing:.03em}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .chk{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-weight:500;user-select:none}
+  .chk:hover{background:#f7faf7}
+  .chk input{width:17px;height:17px;accent-color:var(--green)}
+  .choice-hint{font-size:12px;font-weight:600;margin-top:5px;min-height:16px}
+  .ch-ok{color:var(--green-deep)} .ch-full{color:var(--red)} .ch-warn{color:var(--orange)}
+  .inline-validate{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+
+  /* ---------- Créneaux view ---------- */
+  .creneau-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .creneau-head{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);background:#f0f4f0}
+  .creneau-head .nm{font-weight:700;font-size:15px}
+  .creneau-head .cap{margin-left:auto;font-size:13px;font-weight:600}
+  .creneau-list{padding:6px 10px}
+  .creneau-list ol{margin:0;padding:0 0 0 10px;columns:2;column-gap:30px}
+  .creneau-list li{padding:5px 8px;font-size:13.5px;break-inside:avoid;list-style-position:inside}
+  .creneau-list li .sec{color:var(--ink-soft);font-size:12px}
+  .creneau-empty{padding:14px 18px;color:var(--ink-soft);font-style:italic}
+
+  /* ---------- Planning ---------- */
+  .pl-info{background:var(--blue-soft);border:1px solid #cfe0ee;border-radius:11px;padding:11px 15px;margin-bottom:14px;font-size:13.5px;color:#2c5876;display:flex;align-items:center;gap:9px}
+  .pl-warn{background:var(--orange-soft);border-color:#f0d8b4;color:#8a5512}
+  .seance-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .seance-bar label{font-weight:600;color:var(--ink-soft);font-size:13.5px}
+  .seance-bar select{padding:9px 12px;border:1px solid var(--line-strong);border-radius:9px;background:var(--paper);font-weight:600}
+  .appel-count{margin-left:auto;font-weight:700;font-size:14px}
+  .appel-count .pn{color:var(--green)} .appel-count .ab{color:var(--red)}
+  .appel-list{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .appel-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .appel-row:last-child{border-bottom:none}
+  .appel-row:hover{background:#f8faf8}
+  .appel-row .idx{width:26px;color:var(--ink-soft);font-size:13px;font-weight:600;flex:none}
+  .appel-row .who{font-weight:600;flex:1}
+  .appel-row .who .pre{color:var(--ink-soft);font-weight:500}
+  .appel-row .tel{color:var(--ink-soft);font-size:13px;font-variant-numeric:tabular-nums}
+  .pa-toggle{display:inline-flex;border:1px solid var(--line-strong);border-radius:9px;overflow:hidden;flex:none}
+  .pa-toggle button{border:none;background:var(--paper);padding:7px 14px;font-weight:700;font-size:13px;color:var(--ink-soft)}
+  .pa-toggle button.p.on{background:var(--green);color:#fff}
+  .pa-toggle button.a.on{background:var(--red);color:#fff}
+  .pa-toggle button:not(.on):hover{background:var(--line)}
+  .appel-quick{display:flex;gap:8px;padding:11px 16px;background:#f0f4f0;border-bottom:1px solid var(--line)}
+
+  .grid-wrap{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto;max-height:70vh}
+  table.grid{border-collapse:separate;border-spacing:0;font-size:12.5px;white-space:nowrap}
+  table.grid th,table.grid td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 8px;text-align:center}
+  table.grid thead th{position:sticky;top:0;background:#f0f4f0;z-index:3;font-weight:650;color:var(--ink-soft)}
+  table.grid thead th.holi{color:#b06a13}
+  table.grid .nameh,table.grid .namec{position:sticky;left:0;background:var(--paper);text-align:left;font-weight:650;z-index:2;min-width:160px;box-shadow:1px 0 0 var(--line)}
+  table.grid thead .nameh{z-index:4;background:#f0f4f0}
+  table.grid tbody tr:hover .namec{background:#f6faf6}
+  table.grid .cell{cursor:pointer;font-weight:800;width:34px;user-select:none}
+  table.grid .cell.p{background:var(--green-soft);color:var(--green-deep)}
+  table.grid .cell.a{background:var(--red-soft);color:var(--red)}
+  table.grid .cell:hover{outline:2px solid var(--green);outline-offset:-2px}
+  table.grid tfoot td{position:sticky;bottom:0;background:#f0f4f0;font-weight:700;color:var(--ink-soft);font-size:12px}
+  table.grid .rate{font-weight:700;color:var(--green-deep)}
+  .grid-legend{display:flex;gap:16px;align-items:center;margin:10px 2px 0;font-size:12.5px;color:var(--ink-soft);flex-wrap:wrap}
+  .grid-legend b{font-weight:700}
+  .lg{display:inline-flex;align-items:center;gap:6px}
+  .lg i{width:15px;height:15px;border-radius:4px;display:inline-block}
+
+  /* ---------- Synchro fichier partagé ---------- */
+  .sync-on{display:flex;align-items:center;gap:9px;font-weight:600;color:var(--green-deep);font-size:14px}
+  .dot-live{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(31,138,91,.5);animation:pulse 2s infinite;flex:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,138,91,.45)}70%{box-shadow:0 0 0 8px rgba(31,138,91,0)}100%{box-shadow:0 0 0 0 rgba(31,138,91,0)}}
+
+  /* ---------- Backup view ---------- */
+  .panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:16px;max-width:760px}
+  .panel h3{font-size:16px;margin-bottom:6px;display:flex;align-items:center;gap:9px}
+  .panel p{color:var(--ink-soft);margin:0 0 14px;font-size:14px}
+  .panel .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+  .steps{counter-reset:s;margin:0;padding:0;list-style:none}
+  .steps li{counter-increment:s;position:relative;padding:6px 0 6px 34px;font-size:14px;color:var(--ink-soft)}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:23px;height:23px;background:var(--green-soft);color:var(--green-deep);border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12.5px}
+  .cfg-act{display:grid;grid-template-columns:1fr 130px 130px 36px;gap:8px;align-items:center;margin-bottom:8px}
+  .cfg-act input,.cfg-act select{padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px}
+  .cfg-vac{display:grid;grid-template-columns:1fr 150px 150px 36px;gap:8px;align-items:center;margin-bottom:8px}
+  .cfg-vac input{padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px}
+  .cfg-act .h,.cfg-vac .h{font-size:12px;font-weight:700;color:var(--ink-soft)}
+
+  /* ---------- Toast ---------- */
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:11px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:.25s;z-index:90;pointer-events:none;display:flex;align-items:center;gap:9px}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #toast.ok{background:var(--green-deep)} #toast.err{background:var(--red)}
+
+  .muted{color:var(--ink-soft)}
+  .req{color:var(--red)}
+  @media(max-width:860px){
+    .stat-row{grid-template-columns:1fr 1fr}
+    .grid2,.checks{grid-template-columns:1fr}
+    .creneau-list ol{columns:1}
+    .head-in{flex-wrap:wrap}
+    .saved{width:100%;order:5}
+  }
+  /* ---------- Print ---------- */
+  @media print{
+    header,nav.tabs,.toolbar,.no-print,.btn,.row-actions,.overlay{display:none !important}
+    body{background:#fff}
+    main{padding:0;max-width:none}
+    .view{display:none !important}
+    #print-area{display:block !important}
+    .creneau-card{box-shadow:none;border:1px solid #999;break-inside:avoid;margin-bottom:14px}
+    .creneau-head{background:#eee}
+  }
+  #print-area{display:none}
+
+  /* ---------- Fiche de réinscription ---------- */
+  .fiche-modal{max-width:820px}
+  .fiche{background:#fff;color:#15211c;font-size:13.5px}
+  .fiche-sheet{padding:6px 4px}
+  .fiche-hd{display:flex;align-items:flex-start;gap:14px;border-bottom:2.5px solid var(--green-deep);padding-bottom:12px;margin-bottom:16px}
+  .fiche-hd .logo{width:46px;height:46px;border-radius:11px;background:var(--green-soft);display:grid;place-items:center;flex:none}
+  .fiche-hd .logo svg{width:28px;height:28px}
+  .fiche-hd h2{font-size:19px;color:var(--green-deep);line-height:1.15}
+  .fiche-hd .svc{font-size:12.5px;color:#555;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+  .fiche-hd .saison{margin-left:auto;text-align:right;font-size:12.5px;color:#555}
+  .fiche-hd .saison b{display:block;font-size:15px;color:#15211c}
+  .fiche h3.sec{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--green-deep);border-bottom:1px solid var(--line);padding-bottom:5px;margin:18px 0 10px}
+  .fiche-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 26px}
+  .fiche-f{display:flex;flex-direction:column;gap:3px}
+  .fiche-f .k{font-size:11px;color:#777;font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+  .fiche-f .v{font-size:14.5px;font-weight:600;border-bottom:1px dotted #bbb;min-height:22px;padding-bottom:2px}
+  .fiche-f .v.empty{color:#bbb;font-weight:400}
+  .fiche-choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+  .fiche-choice{border:1px solid var(--line-strong);border-radius:10px;padding:11px 13px}
+  .fiche-choice .lbl{font-size:11px;color:#777;font-weight:700;text-transform:uppercase}
+  .fiche-choice .act{font-size:14.5px;font-weight:650;margin-top:3px}
+  .fiche-choice .day{font-size:12px;color:#666}
+  .fiche-pieces{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fiche-piece{display:flex;align-items:center;gap:9px;font-size:13.5px}
+  .fiche-box{width:16px;height:16px;border:1.6px solid #555;border-radius:4px;display:inline-grid;place-items:center;flex:none;font-size:12px;font-weight:800;color:var(--green-deep)}
+  .fiche-engage{font-size:12px;color:#444;line-height:1.5;margin:16px 0 10px;border-left:3px solid var(--green-soft);padding-left:11px}
+  .fiche-sign{display:grid;grid-template-columns:1fr 1.2fr;gap:24px;margin-top:14px}
+  .fiche-sign .lbl{font-size:12px;color:#666;margin-bottom:4px}
+  .fiche-sign .line{border-bottom:1px solid #999;min-height:54px}
+  .fiche-foot{margin-top:18px;border-top:1px solid var(--line);padding-top:8px;font-size:10.5px;color:#999;text-align:center}
+
+  @media print{
+    .fiche-page{page-break-after:always;padding:6mm 4mm}
+    .fiche-page:last-child{page-break-after:auto}
+    #print-area .fiche-sheet{padding:0}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#15643f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 17.5 17.5"/><path d="M21 21 19 19"/><path d="M3 3 5 5"/><path d="M19 19 21 17l-2-2-2 2 2 2Z"/><path d="M5 5 3 7l2 2 2-2-2-2Z"/><path d="M9 9 15 15"/></svg>
+      </div>
+      <div>
+        <h1>Sport Santé</h1>
+        <div class="sub" id="brand-sub">Gestion des inscriptions</div>
+      </div>
+    </div>
+    <span class="saved" id="saved-ind"></span>
+    <span class="saved" id="sync-ind" style="margin-left:0"></span>
+    <div class="head-actions">
+      <button class="btn btn-ghost btn-sm" onclick="doExportBackup()" title="Télécharger la sauvegarde pour votre Drive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        Sauvegarder
+      </button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('restore-file').click()" title="Restaurer depuis une sauvegarde">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 9l5-5 5 5"/><path d="M12 4v12"/></svg>
+        Restaurer
+      </button>
+      <input type="file" id="restore-file" accept=".json" style="display:none" onchange="doImportBackup(this)">
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="dash" onclick="showView('dash',this)">Tableau de bord</button>
+    <button class="tab" data-view="parts" onclick="showView('parts',this)">Participants <span class="count" id="tab-count">0</span></button>
+    <button class="tab" data-view="creneaux" onclick="showView('creneaux',this)">Créneaux</button>
+    <button class="tab" data-view="planning" onclick="showView('planning',this)">Planning &amp; appel</button>
+    <button class="tab" data-view="backup" onclick="showView('backup',this)">Sauvegarde &amp; réglages</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view active" id="view-dash">
+    <div class="stat-row" id="stat-row"></div>
+    <div class="section-title">
+      <h2>Jauges des créneaux</h2>
+      <span class="hint">places validées en temps réel</span>
+    </div>
+    <div class="gauges" id="gauges"></div>
+  </section>
+
+  <!-- ============ PARTICIPANTS ============ -->
+  <section class="view" id="view-parts">
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="text" placeholder="Rechercher un nom, prénom, téléphone…" oninput="renderParts()">
+      </div>
+      <select class="filter" id="filter-act" onchange="renderParts()"><option value="">Tous les créneaux</option></select>
+      <select class="filter" id="filter-state" onchange="renderParts()">
+        <option value="">Tous les états</option>
+        <option value="incomplet">Dossier incomplet</option>
+        <option value="complet">Dossier complet</option>
+        <option value="certif-exp">Certificat expiré</option>
+        <option value="certif-soon">Certificat à renouveler</option>
+        <option value="non-valide">Aucun choix validé</option>
+      </select>
+      <button class="btn btn-primary" onclick="openForm()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Nouvel inscrit
+      </button>
+      <button class="btn btn-soft btn-sm" onclick="exportXLSX()" title="Exporter un classeur Excel (liste + jauges + listes par créneau)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="m9.5 12 5 5M14.5 12l-5 5"/></svg>
+        Exporter Excel
+      </button>
+      <button class="btn btn-soft btn-sm" onclick="printAllFiches()" title="Imprimer une fiche de réinscription par participant">Toutes les fiches</button>
+    </div>
+    <div class="help-line">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      Sur chaque ligne : <b>Modifier</b> met à jour les informations de la personne, <b>Fiche</b> ouvre sa fiche de réinscription à imprimer. Pour ajouter quelqu'un, utilisez <b>Nouvel inscrit</b>.
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th>Nom / Prénom</th><th>Téléphone</th><th>Certificat médical</th><th>Dossier</th>
+          <th>Choix n°1</th><th>Choix n°2</th><th style="text-align:right">Actions</th>
+        </tr></thead>
+        <tbody id="parts-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ CRENEAUX ============ -->
+  <section class="view" id="view-creneaux">
+    <div class="toolbar">
+      <div class="section-title" style="margin:0"><h2>Listes par créneau</h2><span class="hint">participants dont le choix est validé</span></div>
+      <button class="btn btn-soft btn-sm no-print" style="margin-left:auto" onclick="printCreneaux()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Imprimer les listes
+      </button>
+    </div>
+    <div id="creneaux-list"></div>
+  </section>
+
+  <!-- ============ PLANNING ============ -->
+  <section class="view" id="view-planning">
+    <div class="toolbar">
+      <select class="filter" id="pl-act" onchange="onPlanActChange()" style="min-width:240px"></select>
+      <select class="filter" id="pl-weekday" onchange="setPlanWeekday(this.value)" title="Jour de ce créneau"></select>
+      <div style="display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden">
+        <button class="btn btn-sm" id="pl-mode-appel" style="border-radius:0;border:none" onclick="setPlanMode('appel')">Appel d'une séance</button>
+        <button class="btn btn-sm" id="pl-mode-grid" style="border-radius:0;border:none;border-left:1px solid var(--line-strong)" onclick="setPlanMode('grid')">Tableau annuel</button>
+        <button class="btn btn-sm" id="pl-mode-synth" style="border-radius:0;border:none;border-left:1px solid var(--line-strong)" onclick="setPlanMode('synthese')">Synthèse</button>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <button class="btn btn-soft btn-sm no-print" onclick="exportPlanningXLSX()" title="Exporter le planning de ce créneau en Excel">Exporter Excel</button>
+        <button class="btn btn-soft btn-sm no-print" onclick="printPlanning()">Imprimer</button>
+      </div>
+    </div>
+    <div id="planning-content"></div>
+  </section>
+
+  <!-- ============ BACKUP ============ -->
+  <section class="view" id="view-backup">
+    <div class="panel">
+      <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--green-deep)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M22 2 12 12"/><path d="M16 2h6v6"/></svg> Fichier partagé sur le Drive (plusieurs utilisateurs)</h3>
+      <p>Pour que plusieurs personnes saisissent les présences en même temps, connectez chaque poste au <b>même fichier de données</b> placé dans le dossier Drive partagé. L'application y enregistre automatiquement et récupère les saisies des autres. Le fichier HTML reste identique : seules les données du fichier partagé évoluent.</p>
+      <ol class="steps" style="margin-bottom:14px">
+        <li><b>Premier poste :</b> « Créer un nouveau fichier partagé » et enregistrez-le dans votre dossier Drive (par ex. <code>Sport-Santé</code>).</li>
+        <li>Laissez l'application Google Drive synchroniser ce dossier.</li>
+        <li><b>Autres postes :</b> ouvrez le même <code>Sport-Sante.html</code> et cliquez « Se connecter à un fichier partagé existant », puis choisissez le fichier dans le dossier Drive.</li>
+      </ol>
+      <div id="shared-panel"></div>
+    </div>
+
+    <div class="panel">
+      <h3><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--green-deep)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg> Sauvegarde dans votre Drive</h3>
+      <p>Vos données sont conservées automatiquement dans ce navigateur. Pour les garder en sécurité et les retrouver sur un autre poste, enregistrez régulièrement un fichier de sauvegarde dans votre Drive.</p>
+      <ol class="steps" style="margin-bottom:16px">
+        <li>Cliquez sur <b>Télécharger la sauvegarde</b> ci-dessous.</li>
+        <li>Déplacez le fichier <code>sport-sante-sauvegarde-….json</code> dans votre dossier Drive.</li>
+        <li>Sur un autre poste, ouvrez cette page et cliquez sur <b>Restaurer une sauvegarde</b>.</li>
+      </ol>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="doExportBackup()">Télécharger la sauvegarde</button>
+        <button class="btn btn-soft" onclick="document.getElementById('restore-file').click()">Restaurer une sauvegarde</button>
+        <button class="btn btn-soft" onclick="exportCSV()">Exporter en CSV (Excel)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Saison, créneaux &amp; vacances</h3>
+      <p>Réglez la saison. La date de rentrée sert aussi à repérer les certificats expirés. Le <b>jour</b> de chaque créneau permet de générer le planning d'appel.</p>
+      <div class="grid2" style="max-width:640px;margin-bottom:18px;grid-template-columns:1fr 1fr 1fr">
+        <div class="field"><label>Nom de la saison</label><input type="text" id="cfg-saison" onchange="saveConfigField()"></div>
+        <div class="field"><label>Date de rentrée</label><input type="date" id="cfg-debut" onchange="saveConfigField()"></div>
+        <div class="field"><label>Fin de saison</label><input type="date" id="cfg-fin" onchange="saveConfigField()"></div>
+      </div>
+      <div class="cfg-act"><span class="h">Créneau</span><span class="h">Jour</span><span class="h">Places max</span><span></span></div>
+      <div id="cfg-acts"></div>
+      <button class="btn btn-soft btn-sm" style="margin-top:8px" onclick="addCreneau()">+ Ajouter un créneau</button>
+
+      <h3 style="margin-top:26px;font-size:15px">Vacances scolaires (zone B — Lille)</h3>
+      <p>Aucune séance n'a lieu pendant ces périodes : elles sont automatiquement retirées du planning. « Reprise » = premier jour de reprise des activités.</p>
+      <div class="cfg-vac"><span class="h">Période</span><span class="h">Du</span><span class="h">Reprise le</span><span></span></div>
+      <div id="cfg-vacs"></div>
+      <button class="btn btn-soft btn-sm" style="margin-top:8px" onclick="addVacances()">+ Ajouter une période</button>
+    </div>
+
+    <div class="panel">
+      <h3 style="color:var(--red)">Réinitialiser</h3>
+      <p>Supprime tous les participants pour repartir d'une liste vierge (par exemple pour une nouvelle saison). Pensez à télécharger une sauvegarde avant.</p>
+      <div class="btn-row">
+        <button class="btn btn-danger" onclick="resetData()">Vider la liste des inscrits</button>
+        <button class="btn btn-soft" onclick="reloadSeed()">Recharger les données d'origine</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Print area for créneaux -->
+<div id="print-area"></div>
+
+<!-- ============ MODAL FORM ============ -->
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeForm()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="form-title">Nouvel inscrit</h3>
+      <button class="btn-icon" onclick="closeForm()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="grid2">
+        <div class="field"><label>Nom <span class="req">*</span></label><input type="text" id="f-nom" placeholder="DUPONT"></div>
+        <div class="field"><label>Prénom <span class="req">*</span></label><input type="text" id="f-prenom" placeholder="Marie"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Téléphone</label><input type="tel" id="f-tel" placeholder="06 12 34 56 78"></div>
+        <div class="field"><label>Validité du certificat médical</label><input type="date" id="f-certifExp"></div>
+      </div>
+      <div class="field"><label>Activités autorisées par le médecin</label><input type="text" id="f-autorisees" placeholder="Ex. Toutes activités, ou RM/MN/MS"></div>
+
+      <fieldset class="fieldset">
+        <legend>Informations complémentaires</legend>
+        <div class="grid2">
+          <div class="field" style="margin-bottom:0"><label>Date de naissance</label><input type="date" id="f-naissance"></div>
+          <div class="field" style="margin-bottom:0"><label>E-mail</label><input type="text" id="f-email" placeholder="prenom.nom@exemple.fr"></div>
+        </div>
+        <div class="field" style="margin:14px 0 0"><label>Adresse</label><input type="text" id="f-adresse" placeholder="N°, rue, code postal, ville"></div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="field" style="margin-bottom:0"><label>Personne à prévenir (urgence)</label><input type="text" id="f-urgenceNom" placeholder="Nom et lien"></div>
+          <div class="field" style="margin-bottom:0"><label>Téléphone d'urgence</label><input type="tel" id="f-urgenceTel" placeholder="06 …"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>Dossier administratif</legend>
+        <div class="checks">
+          <label class="chk"><input type="checkbox" id="f-certif"> Certificat médical fourni</label>
+          <label class="chk"><input type="checkbox" id="f-formulaire"> Formulaire d'inscription</label>
+          <label class="chk"><input type="checkbox" id="f-reglement"> Règlement signé</label>
+          <label class="chk"><input type="checkbox" id="f-rgpd"> RGPD</label>
+          <label class="chk"><input type="checkbox" id="f-outrelois"> Outrelois</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>Choix d'activités</legend>
+        <div class="field">
+          <label>Choix n°1</label>
+          <select id="f-choix1" onchange="updateChoiceHint(1)"></select>
+          <div class="choice-hint" id="hint1"></div>
+          <label class="inline-validate"><input type="checkbox" id="f-choix1ok"> Place validée</label>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Choix n°2</label>
+          <select id="f-choix2" onchange="updateChoiceHint(2)"></select>
+          <div class="choice-hint" id="hint2"></div>
+          <label class="inline-validate"><input type="checkbox" id="f-choix2ok"> Place validée</label>
+        </div>
+      </fieldset>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger btn-sm" id="form-del" style="visibility:hidden" onclick="deleteFromForm()">Supprimer</button>
+      <div style="display:flex;gap:10px;margin-left:auto">
+        <button class="btn btn-soft" onclick="closeForm()">Annuler</button>
+        <button class="btn btn-primary" onclick="saveForm()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ============ MODAL FICHE ============ -->
+<div class="overlay" id="fiche-overlay" onclick="if(event.target===this)closeFiche()">
+  <div class="modal fiche-modal">
+    <div class="modal-head">
+      <h3>Fiche de réinscription</h3>
+      <button class="btn-icon" onclick="closeFiche()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body"><div id="fiche-preview" class="fiche"></div></div>
+    <div class="modal-foot">
+      <span class="muted" style="font-size:12.5px">Imprimez sur papier pour signature, ou « Enregistrer en PDF » depuis la fenêtre d'impression.</span>
+      <div style="display:flex;gap:10px;margin-left:auto">
+        <button class="btn btn-soft" onclick="closeFiche()">Fermer</button>
+        <button class="btn btn-primary" onclick="printCurrentFiche()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimer / PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   Données & état
+   ========================================================= */
+const SEED = [{"nom":"DIDIER","prenom":"Roger","tel":"06 79 54 49 85","certifExp":"2026-08-29","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DIDIER","prenom":"Yvette","tel":"06 04 03 27 74","certifExp":"2026-08-29","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"BAILLY","prenom":"Catherine","tel":"06 66 84 71 35","certifExp":"2026-07-18","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"LOCKNER","prenom":"Janine","tel":"06 08 90 33 26","certifExp":"2026-07-21","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"GREVET","prenom":"Nathalie","tel":"06 81 02 80 56","certifExp":"2026-08-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"JUMETZ","prenom":"Viviane","tel":"06 99 45 41 70","certifExp":"2026-06-16","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"MERLIN","prenom":"Louise","tel":"07 50 95 01 00","certifExp":"2026-08-26","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"DELAYEN","prenom":"Annie","tel":"06 64 86 16 43","certifExp":"2026-06-19","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"FOURCROY","prenom":"Jacqueline","tel":"06 20 90 85 44","certifExp":"2026-09-09","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MN/MS","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":true},{"nom":"SARRAZIN","prenom":"Joelle","tel":"06 30 46 92 99","certifExp":"2026-08-26","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MN","choix1":"Marche nordique","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"SARRAZIN","prenom":"Stephane","tel":"06 52 42 08 71","certifExp":"2026-08-26","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MN","choix1":"Marche nordique","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"KIJAK","prenom":"MARIE-Claude","tel":"06 18 46 53 62","certifExp":"2027-06-01","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MS","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":false},{"nom":"COGEZ","prenom":"Gisèle","tel":"07 83 83 44 79","certifExp":"2026-05-30","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"SERGENT","prenom":"Isabelle","tel":"06 72 82 64 88","certifExp":"2026-08-22","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/JL/MN","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"MAILLARD","prenom":"Joelle","tel":"06 82 85 27 78","certifExp":"2026-08-28","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":false},{"nom":"DEGARDIN","prenom":"Marie-Annick","tel":"07 68 69 43 96","certifExp":"2027-02-02","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DEGARDIN","prenom":"Evelyne","tel":"06 69 66 81 04","certifExp":"2027-03-16","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"MELIN","prenom":"Véronique","tel":"06 25 62 35 62","certifExp":"2026-10-08","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"VASSEUR","prenom":"Catherine","tel":"06 65 77 65 88","certifExp":"2026-07-08","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"VINCENT","prenom":"Joelle","tel":"06 29 09 40 26","certifExp":"2026-08-25","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"GOLIOT","prenom":"Evelyne","tel":"06 76 30 65 39","certifExp":"2026-06-27","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche nordique","choix2ok":false},{"nom":"COLIN","prenom":"Sandrine","tel":"06 40 43 97 36","certifExp":"2026-09-02","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"LANGAGNE","prenom":"Marie-José","tel":"06 18 34 84 87","certifExp":"2027-01-26","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"BRACQBIEN","prenom":"Yvette","tel":"06 35 12 52 14","certifExp":"2026-09-09","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DEBOVE","prenom":"Mauricette","tel":"06 23 19 16 70","certifExp":"2026-11-24","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"vendredi 1er groupe Renforcement musculaire","choix2ok":false},{"nom":"RAGOGNA","prenom":"Dominique","tel":"06 42 01 41 46","certifExp":"2026-08-11","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"Marche nordique","choix2ok":true},{"nom":"CHEVALIER","prenom":"Didier","tel":"06 76 28 58 75","certifExp":"2026-10-03","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"NOEL","prenom":"Lydie","tel":"03 21 31 00 12","certifExp":"2026-08-05","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"JL","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"JOLY","prenom":"Chantal","tel":"06 07 72 43 63","certifExp":"2026-08-04","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"BOURGAIN","prenom":"Catherine","tel":"07 82 79 31 77","certifExp":"2026-07-24","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"LESCHEVIN","prenom":"Mauricette","tel":"06 70 76 97 50","certifExp":"2025-08-30","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":false,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"ANTONINI","prenom":"Jacqueline","tel":"07 61 19 21 23","certifExp":"2025-08-29","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"SENECAT","prenom":"Martine","tel":"06 30 32 47 24","certifExp":"2027-01-13","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":true},{"nom":"CHOCHOIS","prenom":"Sylvie","tel":"06 79 81 82 11","certifExp":"2026-09-25","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"","choix1":"vendredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche nordique","choix2ok":false},{"nom":"LAMORY","prenom":"Martine","tel":"06 27 46 29 72","certifExp":"2026-09-19","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"vendredi 2ème groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"MARCY","prenom":"Marinette","tel":"06 51 17 70 39","certifExp":"2026-07-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"MN","choix1":"Marche nordique","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"NACRY","prenom":"Jacques","tel":"06 68 23 48 53","certifExp":"2026-08-05","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MN","choix1":"Marche nordique","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"MERLIER","prenom":"Françoise","tel":"06 47 54 21 28","certifExp":"2026-09-11","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MS","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":true},{"nom":"HAUDIQUET","prenom":"Brigitte","tel":"06 73 16 19 50","certifExp":"2026-08-06","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"LEROY","prenom":"Claudine","tel":"06 04 04 12 26","certifExp":"2026-09-30","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche nordique","choix2ok":true},{"nom":"ROUTIER","prenom":"Claudine","tel":"07 62 93 03 98","certifExp":"2026-07-02","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":true},{"nom":"ROUTIER DECLERCQ","prenom":"Laëtitia","tel":"06 87 06 59 58","certifExp":"2026-06-23","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"BENHAMIDA","prenom":"Evelyne","tel":"06 27 83 83 86","certifExp":"2026-07-02","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"vendredi 1er groupe Renforcement musculaire","choix2ok":false},{"nom":"NACRY","prenom":"Françoise","tel":"06 63 19 03 62","certifExp":"2026-09-16","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche santé","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"CORNET","prenom":"Michel","tel":"06 24 10 76 27","certifExp":"2026-09-15","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"LIGNIER","prenom":"Pascal","tel":"06 87 29 30 34","certifExp":"2026-09-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MN","choix1":"Marche nordique","choix1ok":true,"choix2":"2ème groupe Jeux de groupe ludique","choix2ok":true},{"nom":"DUVAUCHELLE","prenom":"Denis","tel":"06 17 96 31 55","certifExp":"2026-08-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche nordique","choix1ok":true,"choix2":"Marche santé","choix2ok":false},{"nom":"SANTOS","prenom":"Lidia","tel":"06 95 56 57 48","certifExp":"2026-09-26","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"Marche santé","choix2ok":true},{"nom":"DE CRAEKE","prenom":"Francine","tel":"06 05 40 81 16","certifExp":"2026-10-20","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":true},{"nom":"DE CRAEKE","prenom":"Lucien","tel":"06 05 40 81 16","certifExp":"2026-10-20","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":true},{"nom":"DELOT","prenom":"Amélie","tel":"06 19 79 32 07","certifExp":"2026-04-04","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"vendredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"2ème groupe Jeux de groupe ludique","choix2ok":true},{"nom":"LEMAIRE","prenom":"Stéphanie","tel":"06 81 56 75 41","certifExp":"2026-03-28","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":false,"choix2":"2ème groupe Jeux de groupe ludique","choix2ok":false},{"nom":"GUILBERT","prenom":"Monique","tel":"06 30 42 18 30","certifExp":"2027-05-27","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/JL","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":true},{"nom":"LUCHEZ","prenom":"Valérie","tel":"06 61 75 28 41","certifExp":"2026-08-28","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/JL/MS","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DEPERLECQUE","prenom":"Christèle","tel":"06 38 28 97 92","certifExp":"2026-09-11","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"NICOLAS","prenom":"Ingrid","tel":"06 78 12 50 13","certifExp":"2026-08-07","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"2ème groupe Jeux de groupe ludique","choix2ok":false},{"nom":"MENU","prenom":"Jeanne","tel":"06 78 51 70 72","certifExp":"2026-08-13","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/JL","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":true},{"nom":"LEDOUX","prenom":"Fabienne","tel":"06 28 38 28 22","certifExp":"","outrelois":true,"rgpd":false,"certif":false,"formulaire":false,"reglement":false,"autorisees":"","choix1":"Marche nordique","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"DELCLOQUE","prenom":"Alain","tel":"07 69 53 17 00","certifExp":"2026-08-25","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche santé","choix1ok":true,"choix2":"vendredi 1er groupe Renforcement musculaire","choix2ok":true},{"nom":"LANNOY","prenom":"Katia","tel":"07 75 72 86 51","certifExp":"2026-07-07","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MS","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":true},{"nom":"GUILBERT","prenom":"Patricia","tel":"06 63 45 05 14","certifExp":"2026-07-22","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":true},{"nom":"LAVERDURE","prenom":"Yannick","tel":"06 09 51 27 65","certifExp":"2026-07-21","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche nordique","choix1ok":true,"choix2":"2ème groupe Jeux de groupe ludique","choix2ok":true},{"nom":"SAILLY","prenom":"Serge","tel":"06 23 76 86 34","certifExp":"2026-07-15","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":true},{"nom":"SAILLY","prenom":"Yveline","tel":"06 23 76 86 34","certifExp":"2026-07-15","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":true},{"nom":"GOSSELIN","prenom":"Anne-Marie","tel":"06 73 66 09 02","certifExp":"2026-08-19","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"CAIRE","prenom":"Chantal","tel":"06 67 02 08 28","certifExp":"2026-09-05","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"LIBERT","prenom":"Josianne","tel":"06 03 84 47 74","certifExp":"2026-08-21","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MS","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"LECAMUS","prenom":"Virginie","tel":"06 74 19 54 42","certifExp":"2026-08-18","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"GENCE","prenom":"Claudette","tel":"06 50 13 37 52","certifExp":"2026-09-09","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/JL/MS","choix1":"vendredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":false},{"nom":"DESMYTER","prenom":"Marie-José","tel":"06 68 57 26 33","certifExp":"2026-09-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/JL/MN","choix1":"vendredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"2ème groupe Jeux de groupe ludique","choix2ok":true},{"nom":"LOUIS","prenom":"Christine","tel":"06 75 72 14 17","certifExp":"2026-08-25","outrelois":true,"rgpd":false,"certif":false,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":false,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":true},{"nom":"CRUTEL","prenom":"Serge","tel":"06 68 11 04 24","certifExp":"2027-05-22","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/JL/GM","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DUVAUCHELLE","prenom":"Patricia","tel":"06 23 88 43 36","certifExp":"2026-08-29","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"MS","choix1":"Marche santé","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"LEPRETRE","prenom":"Martine","tel":"06 84 76 40 15","certifExp":"","outrelois":false,"rgpd":false,"certif":false,"formulaire":false,"reglement":false,"autorisees":"","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"DEGRAVE","prenom":"Marceau","tel":"06 04 01 26 16","certifExp":"2026-07-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche nordique","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DEGRAVE","prenom":"Lysiane","tel":"06 67 82 47 47","certifExp":"2026-07-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche nordique","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"CARLU","prenom":"Marie-Paule","tel":"06 25 32 31 15","certifExp":"2026-09-17","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"","choix1":"vendredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DELATTRE","prenom":"Brigitte","tel":"06 07 60 52 34","certifExp":"2026-09-10","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":false},{"nom":"BONVILAIN","prenom":"Laurence","tel":"06 78 02 79 82","certifExp":"","outrelois":false,"rgpd":false,"certif":false,"formulaire":false,"reglement":false,"autorisees":"","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"DAGBERT","prenom":"Arlette","tel":"06 11 16 92 69","certifExp":"2026-10-07","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"vendredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"BOULY","prenom":"Laurence","tel":"06 52 80 40 11","certifExp":"2026-09-23","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche nordique","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"EVRARD","prenom":"Marie-Paule","tel":"0698372200","certifExp":"2026-10-07","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"MS","choix1":"Marche santé","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"FRANÇOIS","prenom":"Gisèle","tel":"0663852371","certifExp":"2026-11-03","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche santé","choix1ok":true,"choix2":"vendredi 1er groupe Renforcement musculaire","choix2ok":false},{"nom":"QUEHEN","prenom":"Séverine","tel":"06 62 63 78 51","certifExp":"","outrelois":false,"rgpd":false,"certif":false,"formulaire":true,"reglement":true,"autorisees":"","choix1":"Marche santé","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"PLESSIS","prenom":"Catherine","tel":"06 46 34 68 58","certifExp":"2026-10-17","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/JL","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"CARDOT","prenom":"Dominique","tel":"06 13 13 84 51","certifExp":"2026-12-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MN/MS","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":false},{"nom":"CAUX","prenom":"Pascale","tel":"06 84 27 56 14","certifExp":"2026-12-02","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"GUILBERT","prenom":"veronique","tel":"07 77 83 71 99","certifExp":"2026-11-17","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche santé","choix2ok":false},{"nom":"BAUDELET","prenom":"Règine","tel":"07 86 11 85 43","certifExp":"2026-10-01","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"SAINT - MAXENT","prenom":"Sylvie","tel":"07 81 90 69 37","certifExp":"2026-12-03","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"Gym mémoire équilibre","choix2ok":false},{"nom":"MERLIN","prenom":"Caroline","tel":"06 19 38 05 54","certifExp":"2027-01-08","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":false,"autorisees":"Toutes activités","choix1":"Marche santé","choix1ok":true,"choix2":"vendredi 2ème groupe Renforcement musculaire","choix2ok":false},{"nom":"DE ALMEIDA","prenom":"Françoise","tel":"06 78 60 90 74","certifExp":"2027-01-13","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Gym mémoire équilibre","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"GREBET","prenom":"Mireille","tel":"06 80 65 74 17","certifExp":"2026-11-14","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"DAGBERT","prenom":"Monique","tel":"06 79 31 14 63","certifExp":"","outrelois":true,"rgpd":false,"certif":false,"formulaire":false,"reglement":false,"autorisees":"","choix1":"Gym mémoire équilibre","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"DANGREAU","prenom":"Joelle","tel":"06 20 73 68 48","certifExp":"2027-02-04","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Gym mémoire équilibre","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"FAUQUEZ","prenom":"Christine","tel":"06 23 82 98 69","certifExp":"2027-01-22","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/MS/GM","choix1":"Marche nordique","choix1ok":true,"choix2":"Marche santé","choix2ok":false},{"nom":"LANNOY COINON","prenom":"Aurélie","tel":"07 68 87 88 95","certifExp":"2027-02-06","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche santé","choix1ok":false,"choix2":"","choix2ok":false},{"nom":"DEROO","prenom":"Sylvie","tel":"0634567327","certifExp":"2027-01-29","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"Marche nordique","choix2ok":false},{"nom":"RICHARD","prenom":"Murielle","tel":"06 66 96 32 29","certifExp":"2027-02-13","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"JL","choix1":"2ème groupe Jeux de groupe ludique","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"BLANGY","prenom":"Beatrice","tel":"06 98 64 00 91","certifExp":"2027-04-29","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"AMAT","prenom":"DENISE","tel":"06 13 72 91 97","certifExp":"2027-03-23","outrelois":false,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"mercredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DUONG VAN AI","prenom":"veronique","tel":"06 77 55 40 56","certifExp":"2027-04-14","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM","choix1":"vendredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"MERLIER","prenom":"Céline","tel":"06 72 04 22 99","certifExp":"2027-04-02","outrelois":true,"rgpd":false,"certif":true,"formulaire":true,"reglement":true,"autorisees":"Toutes activités","choix1":"Marche santé","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"FILIETTE","prenom":"Chantal","tel":"06 68 12 60 95","certifExp":"","outrelois":true,"rgpd":false,"certif":false,"formulaire":false,"reglement":false,"autorisees":"","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"JAGU","prenom":"Danielle","tel":"06 67 97 84 05","certifExp":"","outrelois":true,"rgpd":false,"certif":false,"formulaire":false,"reglement":false,"autorisees":"","choix1":"vendredi 1er groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false},{"nom":"DILLY","prenom":"Claudine","tel":"06 21 59 07 28","certifExp":"2027-04-29","outrelois":true,"rgpd":true,"certif":true,"formulaire":true,"reglement":true,"autorisees":"RM/GM","choix1":"mercredi 2ème groupe Renforcement musculaire","choix1ok":true,"choix2":"","choix2ok":false}];
+const STORE_KEY = "sportSante.data.v1";
+let DATA = null;
+let editId = null;
+let currentView = "dash";
+
+const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const DEFAULT_CONFIG = {
+  saison: "2026-2027",
+  debut: "2026-09-01",
+  fin: "2027-07-02",
+  activites: [
+    {nom:"Marche santé", weekday:null, max:16},
+    {nom:"Marche nordique", weekday:null, max:16},
+    {nom:"1er groupe Jeux de groupe ludique", weekday:null, max:20},
+    {nom:"2ème groupe Jeux de groupe ludique", weekday:null, max:20},
+    {nom:"mercredi 1er groupe Renforcement musculaire", weekday:3, max:20},
+    {nom:"mercredi 2ème groupe Renforcement musculaire", weekday:3, max:20},
+    {nom:"vendredi 1er groupe Renforcement musculaire", weekday:5, max:20},
+    {nom:"vendredi 2ème groupe Renforcement musculaire", weekday:5, max:20},
+    {nom:"Gym mémoire équilibre", weekday:null, max:12},
+  ],
+  // vacances scolaires zone B (Lille) 2026-2027 — "reprise" = jour exclu (reprise des activités)
+  vacances: [
+    {nom:"Vacances de la Toussaint", debut:"2026-10-17", reprise:"2026-11-02"},
+    {nom:"Armistice (11 novembre)", debut:"2026-11-11", reprise:"2026-11-12"},
+    {nom:"Vacances de Noël", debut:"2026-12-19", reprise:"2027-01-04"},
+    {nom:"Vacances d'hiver", debut:"2027-02-20", reprise:"2027-03-08"},
+    {nom:"Vacances de printemps", debut:"2027-04-17", reprise:"2027-05-03"},
+    {nom:"Pont de l'Ascension", debut:"2027-05-06", reprise:"2027-05-10"},
+  ]
+};
+
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+function seedData(){
+  return {
+    config: JSON.parse(JSON.stringify(DEFAULT_CONFIG)),
+    participants: SEED.map(p => Object.assign({id:uid()}, p)),
+    attendance: {}
+  };
+}
+
+function migrate(){
+  const c = DATA.config = DATA.config || JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  if(!c.fin) c.fin = DEFAULT_CONFIG.fin;
+  if(!c.vacances) c.vacances = JSON.parse(JSON.stringify(DEFAULT_CONFIG.vacances));
+  (c.activites||[]).forEach(a=>{
+    if(a.weekday===undefined){
+      const j=(a.jour||"").toLowerCase();
+      const i=JOURS.indexOf(j); a.weekday = i>=0? i : null;
+    }
+  });
+  if(!DATA.attendance) DATA.attendance = {};
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ DATA = JSON.parse(raw); migrate(); return; }
+  }catch(e){}
+  DATA = seedData();
+  migrate();
+  persist(false);
+}
+function saveLocal(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); return true; }
+  catch(e){ return false; }
+}
+function persist(toast=true){
+  const ok = saveLocal();
+  if(ok){
+    const d = new Date();
+    document.getElementById('saved-ind').textContent =
+      "Enregistré à " + d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    if(toast) showToast("Modifications enregistrées","ok");
+  } else { showToast("Impossible d'enregistrer (espace navigateur plein)","err"); }
+  schedulePush();
+}
+
+/* =========================================================
+   Calculs créneaux / état dossier
+   ========================================================= */
+function occupied(actNom){
+  let n=0;
+  for(const p of DATA.participants){
+    if(p.choix1===actNom && p.choix1ok) n++;
+    if(p.choix2===actNom && p.choix2ok) n++;
+  }
+  return n;
+}
+function gaugeState(used,max){
+  if(max<=0) return {cls:"g-empty",label:"—"};
+  if(used>=max) return {cls:"g-red",label:"Complet"};
+  const r = used/max;
+  if(used===0) return {cls:"g-empty",label:"Libre"};
+  if(r>=0.8) return {cls:"g-orange",label:"Bientôt complet"};
+  return {cls:"g-green",label:"Places libres"};
+}
+function dossierComplet(p){ return p.certif && p.formulaire && p.reglement; }
+function certifStatus(p){
+  if(!p.certifExp) return {k:"none",txt:"Non renseignée"};
+  const exp = new Date(p.certifExp+"T00:00:00");
+  const debut = new Date((DATA.config.debut||"2026-09-01")+"T00:00:00");
+  const soon = new Date(debut); soon.setMonth(soon.getMonth()+3);
+  if(exp < debut) return {k:"exp", txt:"Expiré le "+fmtDate(p.certifExp)};
+  if(exp < soon) return {k:"soon", txt:"À renouveler ("+fmtDate(p.certifExp)+")"};
+  return {k:"ok", txt:"Valide jusqu'au "+fmtDate(p.certifExp)};
+}
+function fmtDate(iso){ if(!iso) return ""; const d=new Date(iso+"T00:00:00"); return d.toLocaleDateString('fr-FR'); }
+
+/* =========================================================
+   Rendu : tableau de bord
+   ========================================================= */
+function renderDash(){
+  const ps = DATA.participants;
+  const total = ps.length;
+  const complets = ps.filter(dossierComplet).length;
+  const incomplets = total - complets;
+  const certExp = ps.filter(p=>certifStatus(p).k==="exp").length;
+  const certSoon = ps.filter(p=>certifStatus(p).k==="soon").length;
+
+  document.getElementById('stat-row').innerHTML = `
+    <div class="stat click" onclick="goFilter('','')"><div class="num">${total}</div><div class="lbl">Inscrits</div></div>
+    <div class="stat click ${incomplets?'warn':'ok'}" onclick="goFilter('','incomplet')"><div class="num">${incomplets}</div><div class="lbl">Dossiers incomplets</div></div>
+    <div class="stat click ${certExp?'bad':'ok'}" onclick="goFilter('','certif-exp')"><div class="num">${certExp}</div><div class="lbl">Certificats expirés</div></div>
+    <div class="stat click ${certSoon?'warn':'ok'}" onclick="goFilter('','certif-soon')"><div class="num">${certSoon}</div><div class="lbl">Certificats à renouveler</div></div>`;
+
+  const wrap = document.getElementById('gauges');
+  wrap.innerHTML = DATA.config.activites.map(a=>{
+    const used = occupied(a.nom), max=a.max||0;
+    const st = gaugeState(used,max);
+    const pct = max>0 ? Math.min(100, Math.round(used/max*100)) : 0;
+    const rest = Math.max(0, max-used);
+    return `<div class="gauge ${st.cls}">
+      <div class="top">
+        <div><div class="nm">${shortName(a.nom)}</div>${weekdayLabel(a.weekday)?`<div class="day">${weekdayLabel(a.weekday)}</div>`:''}</div>
+        <span class="badge">${st.label}</span>
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="meta"><span><b>${used}</b> / ${max} places</span><span>${used>=max?'0 place restante':rest+' restante'+(rest>1?'s':'')}</span></div>
+    </div>`;
+  }).join('');
+}
+function shortName(n){ return n.replace(/Renforcement musculaire/i,'Renforcement musc.'); }
+
+/* =========================================================
+   Rendu : participants
+   ========================================================= */
+function renderParts(){
+  const q = (document.getElementById('search').value||"").toLowerCase().trim();
+  const fAct = document.getElementById('filter-act').value;
+  const fState = document.getElementById('filter-state').value;
+  let list = DATA.participants.slice();
+
+  if(q){ list = list.filter(p => (p.nom+" "+p.prenom+" "+(p.tel||"")).toLowerCase().includes(q)); }
+  if(fAct){ list = list.filter(p => p.choix1===fAct || p.choix2===fAct); }
+  if(fState){
+    list = list.filter(p=>{
+      const cs = certifStatus(p).k;
+      if(fState==="complet") return dossierComplet(p);
+      if(fState==="incomplet") return !dossierComplet(p);
+      if(fState==="certif-exp") return cs==="exp";
+      if(fState==="certif-soon") return cs==="soon";
+      if(fState==="non-valide") return !p.choix1ok && !p.choix2ok;
+      return true;
+    });
+  }
+  list.sort((a,b)=> (a.nom||"").localeCompare(b.nom||"",'fr') || (a.prenom||"").localeCompare(b.prenom||"",'fr'));
+
+  document.getElementById('tab-count').textContent = DATA.participants.length;
+
+  const body = document.getElementById('parts-body');
+  if(!list.length){
+    body.innerHTML = `<tr><td colspan="7"><div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <div>Aucun inscrit ne correspond à votre recherche.</div></div></td></tr>`;
+    return;
+  }
+  body.innerHTML = list.map(p=>{
+    const cs = certifStatus(p);
+    const csChip = {ok:'ok',soon:'warn',exp:'bad',none:'no'}[cs.k];
+    const dc = dossierComplet(p);
+    const dots = `<span class="dossier" title="Certificat · Formulaire · Règlement">
+      <span class="dot ${p.certif?'on':'off'}"></span><span class="dot ${p.formulaire?'on':'off'}"></span><span class="dot ${p.reglement?'on':'off'}"></span></span>`;
+    return `<tr ondblclick="openForm('${p.id}')">
+      <td class="nm-cell">${esc(p.nom)} <span class="pre">${esc(p.prenom)}</span></td>
+      <td class="tel">${esc(p.tel||'—')}</td>
+      <td><span class="chip ${csChip}">${cs.k==='ok'?'Valide':cs.k==='soon'?'À renouveler':cs.k==='exp'?'Expiré':'Non renseigné'}</span></td>
+      <td>${dots} ${dc?'<span class="chip ok" style="margin-left:6px">Complet</span>':'<span class="chip warn" style="margin-left:6px">Incomplet</span>'}</td>
+      <td>${choiceCell(p.choix1,p.choix1ok)}</td>
+      <td>${choiceCell(p.choix2,p.choix2ok)}</td>
+      <td><div class="row-actions">
+        <button class="btn-xs btn-edit" onclick="openForm('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>Modifier</button>
+        <button class="btn-xs btn-fiche" onclick="openFiche('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>Fiche</button>
+        <button class="btn-xs btn-del" onclick="delPart('${p.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>Supprimer</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function choiceCell(act,ok){
+  if(!act) return '<span class="muted">—</span>';
+  const cls = ok ? 'chip act' : 'chip no';
+  const mark = ok ? '✓ ' : '○ ';
+  return `<span class="${cls}" title="${esc(act)}">${mark}${esc(shortName(act))}</span>`;
+}
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function goFilter(act,state){
+  document.getElementById('filter-act').value=act;
+  document.getElementById('filter-state').value=state;
+  document.getElementById('search').value='';
+  showView('parts', document.querySelector('.tab[data-view="parts"]'));
+  renderParts();
+}
+
+/* =========================================================
+   Rendu : créneaux
+   ========================================================= */
+function membersOf(actNom){
+  const m=[];
+  for(const p of DATA.participants){
+    if((p.choix1===actNom && p.choix1ok)||(p.choix2===actNom && p.choix2ok)) m.push(p);
+  }
+  m.sort((a,b)=>(a.nom||"").localeCompare(b.nom||"",'fr'));
+  return m;
+}
+function renderCreneaux(){
+  document.getElementById('creneaux-list').innerHTML = DATA.config.activites.map(a=>{
+    const m = membersOf(a.nom);
+    const used=m.length, max=a.max||0;
+    const st = gaugeState(used,max);
+    const capColor = used>=max?'var(--red)':used/max>=0.8?'var(--orange)':'var(--green-deep)';
+    const items = m.length
+      ? `<ol>${m.map(p=>`<li>${esc(p.nom)} ${esc(p.prenom)} <span class="sec">— ${esc(p.tel||'')}</span></li>`).join('')}</ol>`
+      : `<div class="creneau-empty">Aucun participant validé pour ce créneau.</div>`;
+    return `<div class="creneau-card">
+      <div class="creneau-head">
+        <span class="nm">${esc(a.nom)}</span>
+        <span class="cap" style="color:${capColor}">${used} / ${max} — ${used>=max?'complet':(max-used)+' place(s) restante(s)'}</span>
+      </div>
+      <div class="creneau-list">${items}</div>
+    </div>`;
+  }).join('');
+}
+function printCreneaux(){
+  const area = document.getElementById('print-area');
+  const head = `<h1 style="font-size:20px;margin-bottom:4px">Sport Santé — Listes par créneau</h1>
+    <div style="color:#555;margin-bottom:16px">Saison ${esc(DATA.config.saison||'')} — édité le ${new Date().toLocaleDateString('fr-FR')}</div>`;
+  area.innerHTML = head + DATA.config.activites.map(a=>{
+    const m=membersOf(a.nom);
+    const rows = m.length? m.map((p,i)=>`<tr><td style="width:30px">${i+1}</td><td>${esc(p.nom)} ${esc(p.prenom)}</td><td>${esc(p.tel||'')}</td></tr>`).join('')
+      : `<tr><td colspan="3" style="font-style:italic;color:#777">Aucun participant validé</td></tr>`;
+    return `<div class="creneau-card"><div class="creneau-head"><span class="nm">${esc(a.nom)}</span><span class="cap">${m.length} / ${a.max}</span></div>
+      <table style="width:100%;font-size:13px"><tbody>${rows}</tbody></table></div>`;
+  }).join('');
+  window.print();
+}
+
+/* =========================================================
+   Réglages / config
+   ========================================================= */
+function renderConfig(){
+  document.getElementById('cfg-saison').value = DATA.config.saison||"";
+  document.getElementById('cfg-debut').value = DATA.config.debut||"";
+  document.getElementById('cfg-fin').value = DATA.config.fin||"";
+  document.getElementById('brand-sub').textContent = "Saison "+(DATA.config.saison||"");
+  const jourOpts=w=>'<option value="">—</option>'+JOURS.map((j,i)=>`<option value="${i}" ${String(w)===String(i)?'selected':''}>${j}</option>`).join('');
+  document.getElementById('cfg-acts').innerHTML = DATA.config.activites.map((a,i)=>`
+    <div class="cfg-act">
+      <input type="text" value="${esc(a.nom)}" onchange="editCreneau(${i},'nom',this.value)">
+      <select onchange="editCreneau(${i},'weekday',this.value)">${jourOpts(a.weekday)}</select>
+      <input type="number" min="0" value="${a.max}" onchange="editCreneau(${i},'max',this.value)">
+      <button class="btn-icon" title="Supprimer ce créneau" onclick="delCreneau(${i})"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m1 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+    </div>`).join('');
+  document.getElementById('cfg-vacs').innerHTML = (DATA.config.vacances||[]).map((v,i)=>`
+    <div class="cfg-vac">
+      <input type="text" value="${esc(v.nom)}" onchange="editVacances(${i},'nom',this.value)">
+      <input type="date" value="${v.debut||''}" onchange="editVacances(${i},'debut',this.value)">
+      <input type="date" value="${v.reprise||''}" onchange="editVacances(${i},'reprise',this.value)">
+      <button class="btn-icon" title="Supprimer" onclick="delVacances(${i})"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M8 6V4h8v2m1 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg></button>
+    </div>`).join('');
+}
+function saveConfigField(){
+  DATA.config.saison = document.getElementById('cfg-saison').value;
+  DATA.config.debut = document.getElementById('cfg-debut').value;
+  DATA.config.fin = document.getElementById('cfg-fin').value;
+  persist(false); renderConfig(); renderAll();
+}
+function editVacances(i,key,val){ DATA.config.vacances[i][key]=val; persist(false); }
+function addVacances(){ (DATA.config.vacances=DATA.config.vacances||[]).push({nom:"Nouvelle période",debut:"",reprise:""}); persist(false); renderConfig(); }
+function delVacances(i){ DATA.config.vacances.splice(i,1); persist(false); renderConfig(); }
+function editCreneau(i,key,val){
+  if(key==='max') val = Math.max(0, parseInt(val)||0);
+  if(key==='weekday') val = val===""? null : Number(val);
+  DATA.config.activites[i][key]=val;
+  persist(false); renderAll(); fillActSelects();
+}
+function addCreneau(){ DATA.config.activites.push({nom:"Nouveau créneau",jour:"",max:15}); persist(false); renderConfig(); renderAll(); fillActSelects(); }
+function delCreneau(i){
+  if(!confirm("Supprimer le créneau « "+DATA.config.activites[i].nom+" » ?")) return;
+  DATA.config.activites.splice(i,1); persist(false); renderConfig(); renderAll(); fillActSelects();
+}
+
+/* =========================================================
+   Formulaire participant
+   ========================================================= */
+function fillActSelects(){
+  const opts = '<option value="">— Aucun —</option>' +
+    DATA.config.activites.map(a=>`<option value="${esc(a.nom)}">${esc(a.nom)}</option>`).join('');
+  document.getElementById('f-choix1').innerHTML = opts;
+  document.getElementById('f-choix2').innerHTML = opts;
+  const fa = document.getElementById('filter-act');
+  fa.innerHTML = '<option value="">Tous les créneaux</option>' +
+    DATA.config.activites.map(a=>`<option value="${esc(a.nom)}">${esc(a.nom)}</option>`).join('');
+}
+function openForm(id){
+  editId = id||null;
+  const p = id ? DATA.participants.find(x=>x.id===id) : null;
+  document.getElementById('form-title').textContent = p? "Modifier un inscrit" : "Nouvel inscrit";
+  document.getElementById('form-del').style.visibility = p? 'visible':'hidden';
+  const g=(k,d='')=>p?(p[k]??d):d;
+  document.getElementById('f-nom').value = g('nom');
+  document.getElementById('f-prenom').value = g('prenom');
+  document.getElementById('f-tel').value = g('tel');
+  document.getElementById('f-certifExp').value = g('certifExp');
+  document.getElementById('f-autorisees').value = g('autorisees');
+  document.getElementById('f-naissance').value = g('naissance');
+  document.getElementById('f-email').value = g('email');
+  document.getElementById('f-adresse').value = g('adresse');
+  document.getElementById('f-urgenceNom').value = g('urgenceNom');
+  document.getElementById('f-urgenceTel').value = g('urgenceTel');
+  ['certif','formulaire','reglement','rgpd','outrelois','choix1ok','choix2ok'].forEach(k=>{
+    document.getElementById('f-'+k).checked = !!g(k,false);
+  });
+  document.getElementById('f-choix1').value = g('choix1');
+  document.getElementById('f-choix2').value = g('choix2');
+  updateChoiceHint(1); updateChoiceHint(2);
+  document.getElementById('overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('f-nom').focus(),50);
+}
+function closeForm(){ document.getElementById('overlay').classList.remove('show'); editId=null; }
+function updateChoiceHint(n){
+  const sel = document.getElementById('f-choix'+n).value;
+  const hint = document.getElementById('hint'+n);
+  if(!sel){ hint.textContent=''; return; }
+  const a = DATA.config.activites.find(x=>x.nom===sel);
+  if(!a){ hint.textContent=''; return; }
+  let used = occupied(sel);
+  // ne pas se compter soi-même si déjà validé sur ce créneau
+  if(editId){
+    const p=DATA.participants.find(x=>x.id===editId);
+    if(p){ if(p.choix1===sel&&p.choix1ok)used--; if(p.choix2===sel&&p.choix2ok)used--; }
+  }
+  const rest = a.max-used;
+  if(rest<=0){ hint.className='choice-hint ch-full'; hint.textContent='⚠️ Créneau complet ('+used+'/'+a.max+')'; }
+  else if(rest<=3){ hint.className='choice-hint ch-warn'; hint.textContent='Plus que '+rest+' place(s) sur '+a.max; }
+  else { hint.className='choice-hint ch-ok'; hint.textContent=rest+' places libres sur '+a.max; }
+}
+function saveForm(){
+  const nom = document.getElementById('f-nom').value.trim();
+  const prenom = document.getElementById('f-prenom').value.trim();
+  if(!nom || !prenom){ showToast("Le nom et le prénom sont obligatoires","err"); return; }
+  const c1 = document.getElementById('f-choix1').value;
+  const c2 = document.getElementById('f-choix2').value;
+  if(c1 && c2 && c1===c2){ showToast("Les deux choix doivent être différents","err"); return; }
+  const rec = {
+    nom:nom.toUpperCase(), prenom, tel:document.getElementById('f-tel').value.trim(),
+    certifExp:document.getElementById('f-certifExp').value,
+    autorisees:document.getElementById('f-autorisees').value.trim(),
+    naissance:document.getElementById('f-naissance').value,
+    email:document.getElementById('f-email').value.trim(),
+    adresse:document.getElementById('f-adresse').value.trim(),
+    urgenceNom:document.getElementById('f-urgenceNom').value.trim(),
+    urgenceTel:document.getElementById('f-urgenceTel').value.trim(),
+    certif:document.getElementById('f-certif').checked,
+    formulaire:document.getElementById('f-formulaire').checked,
+    reglement:document.getElementById('f-reglement').checked,
+    rgpd:document.getElementById('f-rgpd').checked,
+    outrelois:document.getElementById('f-outrelois').checked,
+    choix1:c1, choix1ok:document.getElementById('f-choix1ok').checked,
+    choix2:c2, choix2ok:document.getElementById('f-choix2ok').checked,
+  };
+  if(editId){ Object.assign(DATA.participants.find(x=>x.id===editId), rec); }
+  else { rec.id=uid(); DATA.participants.push(rec); }
+  persist(true); closeForm(); renderAll();
+}
+function deleteFromForm(){ if(editId) delPart(editId,true); }
+function delPart(id, fromForm){
+  const p=DATA.participants.find(x=>x.id===id); if(!p) return;
+  if(!confirm("Supprimer « "+p.nom+" "+p.prenom+" » de la liste ?")) return;
+  DATA.participants = DATA.participants.filter(x=>x.id!==id);
+  persist(true); if(fromForm) closeForm(); renderAll();
+}
+
+/* =========================================================
+   Sauvegarde / restauration / export
+   ========================================================= */
+function doExportBackup(){
+  const blob = new Blob([JSON.stringify(DATA,null,1)],{type:"application/json"});
+  const d = new Date();
+  const stamp = d.toISOString().slice(0,10)+"_"+String(d.getHours()).padStart(2,'0')+"h"+String(d.getMinutes()).padStart(2,'0');
+  download(blob, "sport-sante-sauvegarde-"+stamp+".json");
+  showToast("Sauvegarde téléchargée — placez-la dans votre Drive","ok");
+}
+function doImportBackup(input){
+  const file = input.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = e=>{
+    try{
+      const obj = JSON.parse(e.target.result);
+      if(!obj.participants || !Array.isArray(obj.participants)) throw 0;
+      if(!confirm("Restaurer cette sauvegarde ? Les données actuelles seront remplacées ("+obj.participants.length+" inscrits).")) return;
+      DATA = obj;
+      migrate();
+      DATA.participants.forEach(p=>{ if(!p.id) p.id=uid(); });
+      persist(false); fillActSelects(); renderConfig(); renderAll();
+      showToast("Sauvegarde restaurée ("+DATA.participants.length+" inscrits)","ok");
+    }catch(err){ showToast("Fichier de sauvegarde invalide","err"); }
+    input.value="";
+  };
+  r.readAsText(file);
+}
+function exportCSV(){
+  const H=["Nom","Prénom","Téléphone","Validité certificat","Outrelois","RGPD","Certificat","Formulaire","Règlement","Activités autorisées","Choix 1","Choix 1 validé","Choix 2","Choix 2 validé","Dossier complet"];
+  const yn=b=>b?"Oui":"Non";
+  const rows = DATA.participants.slice().sort((a,b)=>(a.nom||"").localeCompare(b.nom||"",'fr')).map(p=>[
+    p.nom,p.prenom,p.tel,p.certifExp?fmtDate(p.certifExp):"",yn(p.outrelois),yn(p.rgpd),
+    yn(p.certif),yn(p.formulaire),yn(p.reglement),p.autorisees||"",
+    p.choix1||"",yn(p.choix1ok),p.choix2||"",yn(p.choix2ok),yn(dossierComplet(p))
+  ]);
+  const csv = [H,...rows].map(r=>r.map(c=>{
+    c=(c==null?"":String(c)); return /[";\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;
+  }).join(";")).join("\r\n");
+  const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+  download(blob,"sport-sante-inscriptions-"+new Date().toISOString().slice(0,10)+".csv");
+  showToast("Liste exportée en CSV","ok");
+}
+function download(blob,name){
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},100);
+}
+function resetData(){
+  if(!confirm("Vider toute la liste des inscrits ? Cette action est définitive — pensez à télécharger une sauvegarde avant.")) return;
+  DATA.participants=[]; persist(true); renderAll();
+}
+function reloadSeed(){
+  if(!confirm("Recharger les données d'origine du fichier ? Vos modifications actuelles seront perdues.")) return;
+  DATA = seedData(); persist(true); fillActSelects(); renderConfig(); renderAll();
+}
+
+/* =========================================================
+   Fichier de données partagé sur le Drive (synchro automatique)
+   ========================================================= */
+let fileHandle=null, syncOn=false, pushTimer=null, pullTimer=null, lastSyncHash="", pendingAtt={}, syncBusy=false;
+const FS_SUPPORTED = (typeof window!=='undefined') && ('showOpenFilePicker' in window) && ('showSaveFilePicker' in window);
+
+function hashStr(s){ let h=5381; for(let i=0;i<s.length;i++) h=((h<<5)+h+s.charCodeAt(i))>>>0; return s.length+':'+h; }
+function setSyncStatus(txt,kind){
+  const el=document.getElementById('sync-ind');
+  if(el){ el.textContent = txt? ("Drive : "+txt) : ""; el.style.color = kind==='err'?'#ffd9d2':'#bfe0cd'; }
+  renderSharedPanel();
+}
+
+// mémorisation du fichier choisi (IndexedDB)
+function idb(){ return new Promise((res,rej)=>{ const r=indexedDB.open('sportSanteSync',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); }
+async function idbSet(k,v){ const db=await idb(); return new Promise((res,rej)=>{ const t=db.transaction('kv','readwrite'); t.objectStore('kv').put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
+async function idbGet(k){ const db=await idb(); return new Promise((res,rej)=>{ const t=db.transaction('kv','readonly'); const rq=t.objectStore('kv').get(k); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
+
+async function ensurePermission(h){
+  const opt={mode:'readwrite'};
+  if((await h.queryPermission(opt))==='granted') return true;
+  if((await h.requestPermission(opt))==='granted') return true;
+  return false;
+}
+async function connectSharedFile(){
+  if(!FS_SUPPORTED){ showToast("Ouvrez l'application dans Chrome ou Edge pour le partage","err"); return; }
+  try{
+    const [h]=await window.showOpenFilePicker({types:[{description:'Données Sport Santé',accept:{'application/json':['.json']}}]});
+    fileHandle=h; idbSet('handle',h).catch(()=>{});
+    await pullFromFile(true); startSync(); renderSharedPanel();
+    showToast("Connecté au fichier partagé","ok");
+  }catch(e){ if(e && e.name!=='AbortError') showToast("Connexion annulée","err"); }
+}
+async function createSharedFile(){
+  if(!FS_SUPPORTED){ showToast("Ouvrez l'application dans Chrome ou Edge pour le partage","err"); return; }
+  try{
+    const h=await window.showSaveFilePicker({suggestedName:'sport-sante-donnees-partagees.json',types:[{description:'Données Sport Santé',accept:{'application/json':['.json']}}]});
+    fileHandle=h; idbSet('handle',h).catch(()=>{});
+    await pushToFile(); startSync(); renderSharedPanel();
+    showToast("Fichier partagé créé sur le Drive","ok");
+  }catch(e){ if(e && e.name!=='AbortError') showToast("Création annulée","err"); }
+}
+async function pushToFile(){
+  if(!fileHandle || syncBusy) return;
+  syncBusy=true;
+  try{
+    if(!(await ensurePermission(fileHandle))){ setSyncStatus("autorisation requise",'err'); syncBusy=false; return; }
+    const txt=JSON.stringify(DATA,null,1);
+    const w=await fileHandle.createWritable();
+    await w.write(txt); await w.close();
+    lastSyncHash=hashStr(txt); pendingAtt={};
+    setSyncStatus("synchronisé "+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+  }catch(e){ setSyncStatus("erreur d'écriture",'err'); }
+  syncBusy=false;
+}
+function schedulePush(){
+  if(!fileHandle) return;
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(()=>pushToFile(),1200);
+}
+async function pullFromFile(initial){
+  if(!fileHandle || syncBusy) return;
+  syncBusy=true;
+  try{
+    if(!(await ensurePermission(fileHandle))){ setSyncStatus("autorisation requise",'err'); syncBusy=false; return; }
+    const f=await fileHandle.getFile();
+    const txt=await f.text();
+    if(txt && txt.trim()){
+      const h=hashStr(txt);
+      if(h!==lastSyncHash || initial){
+        const incoming=JSON.parse(txt);
+        if(incoming && incoming.participants){
+          // fusion : on garde nos pointages non encore écrits
+          const att=Object.assign({}, incoming.attendance||{}, pendingAtt);
+          for(const k in att){ if(!att[k]) delete att[k]; }
+          DATA=incoming; DATA.attendance=att;
+          migrate(); saveLocal();
+          lastSyncHash=hashStr(JSON.stringify(DATA,null,1));
+          fillActSelects(); renderConfig(); renderAll();
+          if(currentView==='planning') renderPlanning();
+          setSyncStatus("à jour "+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}));
+        }
+      }
+    } else if(initial){
+      // fichier vide : on y écrit nos données actuelles
+      syncBusy=false; await pushToFile(); return;
+    }
+  }catch(e){ setSyncStatus("erreur de lecture",'err'); }
+  syncBusy=false;
+}
+function startSync(){
+  syncOn=true;
+  clearInterval(pullTimer);
+  pullTimer=setInterval(()=>{ if(!document.hidden) pullFromFile(); },5000);
+  window.addEventListener('focus',()=>pullFromFile());
+}
+function disconnectShared(){
+  fileHandle=null; syncOn=false; clearInterval(pullTimer); clearTimeout(pushTimer);
+  idbSet('handle',null).catch(()=>{});
+  setSyncStatus(""); renderSharedPanel();
+  showToast("Déconnecté du fichier partagé","ok");
+}
+async function tryReconnect(){
+  if(!FS_SUPPORTED) return;
+  let h=null; try{ h=await idbGet('handle'); }catch(e){}
+  if(!h) return;
+  fileHandle=h;
+  try{
+    if((await h.queryPermission({mode:'readwrite'}))==='granted'){
+      await pullFromFile(true); startSync();
+    } else {
+      setSyncStatus("reconnexion requise",'err');
+    }
+  }catch(e){}
+  renderSharedPanel();
+}
+function renderSharedPanel(){
+  const box=document.getElementById('shared-panel'); if(!box) return;
+  if(!FS_SUPPORTED){
+    box.innerHTML=`<div class="pl-info pl-warn" style="margin:0">Le partage automatique nécessite <b>Google Chrome</b> ou <b>Microsoft Edge</b>. Dans les autres navigateurs, utilisez la sauvegarde et la restauration manuelles ci-dessous.</div>`;
+    return;
+  }
+  if(fileHandle && syncOn){
+    box.innerHTML=`
+      <div class="sync-on"><span class="dot-live"></span> Connecté — vos saisies et celles des autres utilisateurs se synchronisent automatiquement.</div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-soft" onclick="pullFromFile()">Actualiser maintenant</button>
+        <button class="btn btn-danger" onclick="disconnectShared()">Se déconnecter</button>
+      </div>`;
+  } else if(fileHandle && !syncOn){
+    box.innerHTML=`
+      <div class="pl-info pl-warn" style="margin:0 0 12px">Un fichier partagé est mémorisé mais doit être réautorisé (sécurité du navigateur).</div>
+      <button class="btn btn-primary" onclick="reauthShared()">Reconnecter le fichier partagé</button>`;
+  } else {
+    box.innerHTML=`
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="connectSharedFile()">Se connecter à un fichier partagé existant</button>
+        <button class="btn btn-soft" onclick="createSharedFile()">Créer un nouveau fichier partagé</button>
+      </div>`;
+  }
+}
+async function reauthShared(){
+  if(!fileHandle) return;
+  if(await ensurePermission(fileHandle)){ await pullFromFile(true); startSync(); renderSharedPanel(); showToast("Reconnecté","ok"); }
+  else showToast("Autorisation refusée","err");
+}
+
+/* =========================================================
+   Export Excel (.xlsx) — générateur autonome (hors connexion)
+   ========================================================= */
+const buildWorkbook = (function(){
+  const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+  function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+  function sB(s){return new TextEncoder().encode(s);}
+  function zipStore(files){
+    const u16=n=>[n&255,(n>>8)&255],u32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>24)&255];
+    const parts=[];let off=0;const cen=[];
+    for(const f of files){const nb=sB(f.name),crc=crc32(f.data),sz=f.data.length;
+      const lh=new Uint8Array([].concat([0x50,0x4b,3,4],u16(20),u16(0),u16(0),u16(0),u16(0),u32(crc),u32(sz),u32(sz),u16(nb.length),u16(0)));
+      parts.push(lh,nb,f.data);cen.push({nb,crc,sz,off});off+=lh.length+nb.length+sz;}
+    const cdS=off;
+    for(const c of cen){const ch=new Uint8Array([].concat([0x50,0x4b,1,2],u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),u32(c.crc),u32(c.sz),u32(c.sz),u16(c.nb.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.off)));
+      parts.push(ch,c.nb);off+=ch.length+c.nb.length;}
+    const eo=new Uint8Array([].concat([0x50,0x4b,5,6],u16(0),u16(0),u16(cen.length),u16(cen.length),u32(off-cdS),u32(cdS),u16(0)));
+    parts.push(eo);let tot=0;for(const p of parts)tot+=p.length;
+    const out=new Uint8Array(tot);let o=0;for(const p of parts){out.set(p,o);o+=p.length;}return out;
+  }
+  const STY=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF15643F"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF15643F"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  function xx(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));}
+  function colL(n){let s='';n++;while(n>0){let m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26;}return s;}
+  window.sheetXML=function(rows,cols,freeze){
+    let sd='';
+    rows.forEach((row,ri)=>{let rc='';row.forEach((cell,ci)=>{
+      if(cell==null)return;const v=cell.v,ref=colL(ci)+(ri+1),s=cell.s?` s="${cell.s}"`:'';
+      if(v===''||v==null){if(cell.s)rc+=`<c r="${ref}"${s}/>`;return;}
+      if(cell.t==='n')rc+=`<c r="${ref}"${s}><v>${v}</v></c>`;
+      else rc+=`<c r="${ref}" t="inlineStr"${s}><is><t xml:space="preserve">${xx(v)}</t></is></c>`;
+    });sd+=`<row r="${ri+1}">${rc}</row>`;});
+    const cx=cols?`<cols>${cols.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols>`:'';
+    const vw=freeze?`<sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft"/></sheetView>`:`<sheetView workbookViewId="0"/>`;
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews>${vw}</sheetViews>${cx}<sheetData>${sd}</sheetData></worksheet>`;
+  };
+  return function(sheets){
+    const safe=[],used={};
+    sheets.forEach(s=>{let n=s.name.replace(/[\\\/\?\*\[\]:]/g,' ').slice(0,31).trim()||'Feuille';let b=n,k=2;while(used[n.toLowerCase()]){n=(b.slice(0,28)+' '+k).slice(0,31);k++;}used[n.toLowerCase()]=1;safe.push({name:n,xml:s.xml});});
+    const ct=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${safe.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;
+    const rl=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`;
+    const wr=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${safe.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${safe.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+    const wb=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${safe.map((s,i)=>`<sheet name="${xx(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;
+    return zipStore([{name:'[Content_Types].xml',data:sB(ct)},{name:'_rels/.rels',data:sB(rl)},{name:'xl/workbook.xml',data:sB(wb)},{name:'xl/_rels/workbook.xml.rels',data:sB(wr)},{name:'xl/styles.xml',data:sB(STY)},...safe.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:sB(s.xml)}))]);
+  };
+})();
+const _T=v=>({t:'s',v}),_N=v=>({t:'n',v}),_H=v=>({t:'s',v,s:1});
+function exportXLSX(){
+  const yn=b=>b?"Oui":"Non";
+  const acts=DATA.config.activites;
+  const sorted=DATA.participants.slice().sort((a,b)=>(a.nom||"").localeCompare(b.nom||"",'fr')||(a.prenom||"").localeCompare(b.prenom||"",'fr'));
+  const head=["N°","Nom","Prénom","Date naissance","Téléphone","E-mail","Adresse","Pers. à prévenir","Tél. urgence","Validité certificat","Statut certificat","Outrelois","RGPD","Certificat","Formulaire","Règlement","Activités autorisées","Choix n°1","Choix 1 validé","Choix n°2","Choix 2 validé","Dossier complet"];
+  const rows=[head.map(_H)];
+  sorted.forEach((p,i)=>{
+    const cs=certifStatus(p).k;const csl={ok:"Valide",soon:"À renouveler",exp:"Expiré",none:"Non renseigné"}[cs];
+    rows.push([_N(i+1),_T(p.nom),_T(p.prenom),_T(p.naissance?fmtDate(p.naissance):""),_T(p.tel),_T(p.email),_T(p.adresse),_T(p.urgenceNom),_T(p.urgenceTel),_T(p.certifExp?fmtDate(p.certifExp):""),_T(csl),_T(yn(p.outrelois)),_T(yn(p.rgpd)),_T(yn(p.certif)),_T(yn(p.formulaire)),_T(yn(p.reglement)),_T(p.autorisees),_T(p.choix1),_T(yn(p.choix1ok)),_T(p.choix2),_T(yn(p.choix2ok)),_T(yn(dossierComplet(p)))]);
+  });
+  const sheets=[{name:"Inscriptions",xml:sheetXML(rows,[4,16,14,14,15,22,28,18,14,15,14,9,7,10,11,11,22,30,11,30,11,13],true)}];
+  const jr=[["Activité","Jour","Places utilisées","Places restantes","Places max","Taux occupation"].map(_H)];
+  acts.forEach(a=>{const u=occupied(a.nom),m=a.max||0;jr.push([_T(a.nom),_T(a.jour||""),_N(u),_N(Math.max(0,m-u)),_N(m),_T((m?Math.round(u/m*100):0)+" %")]);});
+  sheets.push({name:"Jauges",xml:sheetXML(jr,[44,11,16,16,12,15],true)});
+  acts.forEach(a=>{
+    const m=membersOf(a.nom);
+    const cr=[["N°","Nom","Prénom","Téléphone"].map(_H)];
+    m.forEach((p,i)=>cr.push([_N(i+1),_T(p.nom),_T(p.prenom),_T(p.tel)]));
+    sheets.push({name:a.nom,xml:sheetXML(cr,[4,18,14,16],true)});
+  });
+  const buf=buildWorkbook(sheets);
+  download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),
+    "sport-sante-inscriptions-"+new Date().toISOString().slice(0,10)+".xlsx");
+  showToast("Classeur Excel exporté","ok");
+}
+
+/* =========================================================
+   Fiche de réinscription (aperçu + impression / PDF)
+   ========================================================= */
+let ficheId=null;
+function jourOf(actNom){ const a=DATA.config.activites.find(x=>x.nom===actNom); return a? weekdayLabel(a.weekday) : ""; }
+function box(on){ return `<span class="fiche-box">${on?'✓':''}</span>`; }
+function ficheVal(v){ return v? `<div class="v">${esc(v)}</div>` : `<div class="v empty">À compléter</div>`; }
+function ficheChoice(lbl,act,ok){
+  if(!act) return `<div class="fiche-choice"><div class="lbl">${lbl}</div><div class="act" style="color:#bbb;font-weight:400">Non renseigné</div></div>`;
+  const j=jourOf(act);
+  return `<div class="fiche-choice"><div class="lbl">${lbl} ${ok?'· validé ✓':''}</div><div class="act">${esc(act)}</div>${j?`<div class="day">${esc(j)}</div>`:''}</div>`;
+}
+function buildFiche(p){
+  const cs=certifStatus(p);
+  return `<div class="fiche-sheet">
+    <div class="fiche-hd">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#15643f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5 17.5 17.5"/><path d="M21 21 19 19"/><path d="M3 3 5 5"/><path d="M19 19 21 17l-2-2-2 2 2 2Z"/><path d="M5 5 3 7l2 2 2-2-2-2Z"/><path d="M9 9 15 15"/></svg></div>
+      <div><div class="svc">Service Sport Santé</div><h2>Fiche de réinscription</h2></div>
+      <div class="saison">Saison<b>${esc(DATA.config.saison||'')}</b></div>
+    </div>
+
+    <h3 class="sec">Participant</h3>
+    <div class="fiche-grid">
+      <div class="fiche-f"><span class="k">Nom</span>${ficheVal(p.nom)}</div>
+      <div class="fiche-f"><span class="k">Prénom</span>${ficheVal(p.prenom)}</div>
+      <div class="fiche-f"><span class="k">Date de naissance</span>${ficheVal(p.naissance?fmtDate(p.naissance):'')}</div>
+      <div class="fiche-f"><span class="k">Téléphone</span>${ficheVal(p.tel)}</div>
+      <div class="fiche-f"><span class="k">E-mail</span>${ficheVal(p.email)}</div>
+      <div class="fiche-f"><span class="k">Outrelois</span><div class="v">${p.outrelois?'Oui':'Non'}</div></div>
+      <div class="fiche-f" style="grid-column:1/3"><span class="k">Adresse</span>${ficheVal(p.adresse)}</div>
+      <div class="fiche-f"><span class="k">Personne à prévenir (urgence)</span>${ficheVal(p.urgenceNom)}</div>
+      <div class="fiche-f"><span class="k">Téléphone d'urgence</span>${ficheVal(p.urgenceTel)}</div>
+    </div>
+
+    <h3 class="sec">Certificat médical</h3>
+    <div class="fiche-grid">
+      <div class="fiche-f"><span class="k">Valable jusqu'au</span>${ficheVal(p.certifExp?fmtDate(p.certifExp):'')}</div>
+      <div class="fiche-f"><span class="k">Statut pour la saison</span><div class="v">${cs.k==='ok'?'Valide':cs.k==='soon'?'À renouveler':cs.k==='exp'?'Expiré — à renouveler':'Non renseigné'}</div></div>
+      <div class="fiche-f" style="grid-column:1/3"><span class="k">Activités autorisées par le médecin</span>${ficheVal(p.autorisees)}</div>
+    </div>
+
+    <h3 class="sec">Choix d'activités</h3>
+    <div class="fiche-choices">
+      ${ficheChoice("Choix n°1",p.choix1,p.choix1ok)}
+      ${ficheChoice("Choix n°2",p.choix2,p.choix2ok)}
+    </div>
+
+    <h3 class="sec">Pièces du dossier</h3>
+    <div class="fiche-pieces">
+      <div class="fiche-piece">${box(p.certif)} Certificat médical fourni</div>
+      <div class="fiche-piece">${box(p.formulaire)} Formulaire d'inscription rempli</div>
+      <div class="fiche-piece">${box(p.reglement)} Règlement intérieur signé</div>
+      <div class="fiche-piece">${box(p.rgpd)} Consentement RGPD</div>
+    </div>
+
+    <div class="fiche-engage">Je confirme mon inscription aux activités Sport Santé pour la saison ${esc(DATA.config.saison||'')} et certifie l'exactitude des informations ci-dessus. Je m'engage à fournir un certificat médical en cours de validité et à respecter le règlement intérieur.</div>
+    <div class="fiche-sign">
+      <div><div class="lbl">Fait à ……………………………, le ……… / ……… / 20………</div><div class="line"></div></div>
+      <div><div class="lbl">Signature du participant</div><div class="line"></div></div>
+    </div>
+    <div class="fiche-foot">Document interne — Service Sport Santé · édité le ${new Date().toLocaleDateString('fr-FR')}</div>
+  </div>`;
+}
+function openFiche(id){
+  ficheId=id;
+  const p=DATA.participants.find(x=>x.id===id); if(!p) return;
+  document.getElementById('fiche-preview').innerHTML=buildFiche(p);
+  document.getElementById('fiche-overlay').classList.add('show');
+}
+function closeFiche(){ document.getElementById('fiche-overlay').classList.remove('show'); ficheId=null; }
+function printCurrentFiche(){
+  const p=DATA.participants.find(x=>x.id===ficheId); if(!p) return;
+  document.getElementById('print-area').innerHTML=`<div class="fiche fiche-page">${buildFiche(p)}</div>`;
+  window.print();
+}
+function printAllFiches(){
+  const list=DATA.participants.slice().sort((a,b)=>(a.nom||"").localeCompare(b.nom||"",'fr')||(a.prenom||"").localeCompare(b.prenom||"",'fr'));
+  if(!list.length){ showToast("Aucun inscrit à imprimer","err"); return; }
+  document.getElementById('print-area').innerHTML=list.map(p=>`<div class="fiche fiche-page">${buildFiche(p)}</div>`).join('');
+  window.print();
+}
+
+/* =========================================================
+   Planning annuel & appel des présences
+   ========================================================= */
+let planMode = "appel";
+let planSeance = null;
+
+function weekdayLabel(w){ return (w===null||w===undefined||w==="")?"":JOURS[w]; }
+function isoToD(iso){ return new Date(iso+"T00:00:00"); }
+function ymd(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0'); }
+function dOff(iso,n){ const d=isoToD(iso); d.setDate(d.getDate()+n); return ymd(d); }
+function isVacances(iso){
+  for(const v of (DATA.config.vacances||[])){
+    if(iso>=v.debut && iso<v.reprise) return v.nom;
+  }
+  return null;
+}
+function sessionDates(act){
+  const w = act.weekday;
+  if(w===null||w===undefined||w==="") return [];
+  const out=[]; const start=isoToD(DATA.config.debut), end=isoToD(DATA.config.fin);
+  let d=new Date(start);
+  // avance jusqu'au premier bon jour
+  while(d.getDay()!==Number(w)) d.setDate(d.getDate()+1);
+  while(d<=end){
+    const iso=ymd(d);
+    if(!isVacances(iso)) out.push(iso);
+    d.setDate(d.getDate()+7);
+  }
+  return out;
+}
+function attKey(slot,date,pid){ return slot+"|"+date+"|"+pid; }
+function getAtt(slot,date,pid){ return DATA.attendance[attKey(slot,date,pid)]||""; }
+function setAtt(slot,date,pid,val){
+  const k=attKey(slot,date,pid);
+  if(val) DATA.attendance[k]=val; else delete DATA.attendance[k];
+  pendingAtt[k]=val||'';
+  persist(false);
+}
+function fmtSeance(iso){
+  const d=isoToD(iso);
+  return d.toLocaleDateString('fr-FR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+}
+function fmtShort(iso){ const d=isoToD(iso); return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}); }
+
+function fillPlanSelectors(){
+  const sel=document.getElementById('pl-act');
+  const cur=sel.value;
+  sel.innerHTML = DATA.config.activites.map(a=>`<option value="${esc(a.nom)}">${esc(a.nom)}</option>`).join('');
+  if(cur && DATA.config.activites.some(a=>a.nom===cur)) sel.value=cur;
+  const wd=document.getElementById('pl-weekday');
+  wd.innerHTML='<option value="">— jour ? —</option>'+JOURS.map((j,i)=>`<option value="${i}">${j}</option>`).join('');
+  syncWeekdaySelect();
+}
+function curPlanAct(){ return DATA.config.activites.find(a=>a.nom===document.getElementById('pl-act').value); }
+function syncWeekdaySelect(){
+  const a=curPlanAct(); const wd=document.getElementById('pl-weekday');
+  if(a) wd.value = (a.weekday===null||a.weekday===undefined)?"":String(a.weekday);
+}
+function setPlanWeekday(v){
+  const a=curPlanAct(); if(!a) return;
+  a.weekday = v===""? null : Number(v);
+  persist(false); renderConfig(); renderDash();
+  planSeance=null; renderPlanning();
+}
+function onPlanActChange(){ syncWeekdaySelect(); planSeance=null; renderPlanning(); }
+function setPlanMode(m){
+  planMode=m;
+  document.getElementById('pl-mode-appel').className='btn btn-sm'+(m==='appel'?' btn-primary':'');
+  document.getElementById('pl-mode-grid').className='btn btn-sm'+(m==='grid'?' btn-primary':'');
+  document.getElementById('pl-mode-synth').className='btn btn-sm'+(m==='synthese'?' btn-primary':'');
+  renderPlanning();
+}
+function renderPlanning(){
+  const a=curPlanAct();
+  const box=document.getElementById('planning-content');
+  if(!a){ box.innerHTML='<div class="empty-state">Aucun créneau.</div>'; return; }
+  if(a.weekday===null||a.weekday===undefined){
+    box.innerHTML=`<div class="pl-info pl-warn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg> Indiquez le <b>jour de la semaine</b> de ce créneau (sélecteur « — jour ? — » ci-dessus) pour générer les séances.</div>`;
+    return;
+  }
+  const dates=sessionDates(a);
+  const members=membersOf(a.nom);
+  if(planMode==='appel') renderAppel(a,dates,members);
+  else if(planMode==='synthese') renderSynthese(a,dates,members);
+  else renderGrid(a,dates,members);
+}
+
+function renderAppel(a,dates,members){
+  if(!planSeance || !dates.includes(planSeance)){
+    // séance par défaut : la plus proche d'aujourd'hui
+    const today=ymd(new Date());
+    planSeance = dates.find(d=>d>=today) || dates[dates.length-1] || null;
+  }
+  const box=document.getElementById('planning-content');
+  if(!dates.length){ box.innerHTML='<div class="pl-info">Aucune séance sur la période (vérifiez les dates de saison et le jour du créneau).</div>'; return; }
+  const opts=dates.map(d=>`<option value="${d}">${fmtSeance(d)}</option>`).join('');
+  let pn=0,ab=0;
+  members.forEach(p=>{ const s=getAtt(a.nom,planSeance,p.id); if(s==='P')pn++; else if(s==='A')ab++; });
+  const rows = members.length? members.map((p,i)=>{
+    const s=getAtt(a.nom,planSeance,p.id);
+    return `<div class="appel-row">
+      <span class="idx">${i+1}</span>
+      <span class="who">${esc(p.nom)} <span class="pre">${esc(p.prenom)}</span></span>
+      <span class="tel">${esc(p.tel||'')}</span>
+      <span class="pa-toggle">
+        <button class="p ${s==='P'?'on':''}" onclick="markAtt('${p.id}','P')">Présent</button>
+        <button class="a ${s==='A'?'on':''}" onclick="markAtt('${p.id}','A')">Absent</button>
+      </span>
+    </div>`;
+  }).join('') : '<div class="creneau-empty">Aucun participant validé sur ce créneau.</div>';
+  box.innerHTML=`
+    <div class="seance-bar">
+      <label>Séance :</label>
+      <select id="seance-pick" onchange="planSeance=this.value;renderPlanning()">${opts}</select>
+      <span class="appel-count"><span class="pn">${pn} présent${pn>1?'s':''}</span> · <span class="ab">${ab} absent${ab>1?'s':''}</span> / ${members.length} inscrits</span>
+    </div>
+    <div class="appel-list">
+      <div class="appel-quick no-print">
+        <button class="btn btn-soft btn-sm" onclick="markAll('P')">Tout présent</button>
+        <button class="btn btn-soft btn-sm" onclick="markAll('A')">Tout absent</button>
+        <button class="btn btn-soft btn-sm" onclick="markAll('')">Effacer l'appel</button>
+      </div>
+      ${rows}
+    </div>`;
+  document.getElementById('seance-pick').value=planSeance;
+}
+function markAtt(pid,val){
+  const a=curPlanAct(); const cur=getAtt(a.nom,planSeance,pid);
+  setAtt(a.nom,planSeance,pid, cur===val? '' : val);
+  renderPlanning();
+}
+function markAll(val){
+  const a=curPlanAct();
+  membersOf(a.nom).forEach(p=>setAtt(a.nom,planSeance,p.id,val));
+  renderPlanning();
+}
+
+function renderGrid(a,dates,members){
+  const box=document.getElementById('planning-content');
+  if(!dates.length){ box.innerHTML='<div class="pl-info">Aucune séance sur la période.</div>'; return; }
+  if(!members.length){ box.innerHTML='<div class="creneau-empty">Aucun participant validé sur ce créneau.</div>'; return; }
+  const head = dates.map(d=>`<th title="${fmtSeance(d)}">${fmtShort(d)}</th>`).join('');
+  const body = members.map(p=>{
+    let pres=0,tot=0;
+    const cells = dates.map(d=>{
+      const s=getAtt(a.nom,d,p.id);
+      if(s==='P'){pres++;tot++;} else if(s==='A'){tot++;}
+      const cls = s==='P'?'cell p':s==='A'?'cell a':'cell';
+      const sym = s==='P'?'✓':s==='A'?'✗':'';
+      return `<td class="${cls}" onclick="cycleCell('${p.id}','${d}')">${sym}</td>`;
+    }).join('');
+    const rate = tot? Math.round(pres/tot*100)+'%' : '—';
+    return `<tr><td class="namec">${esc(p.nom)} ${esc(p.prenom)}</td>${cells}<td class="rate">${rate}</td></tr>`;
+  }).join('');
+  const foot = dates.map(d=>{
+    let pn=0; members.forEach(p=>{ if(getAtt(a.nom,d,p.id)==='P')pn++; });
+    return `<td>${pn}</td>`;
+  }).join('');
+  box.innerHTML=`
+    <div class="grid-wrap"><table class="grid">
+      <thead><tr><th class="nameh">Participant (${members.length})</th>${head}<th>Taux</th></tr></thead>
+      <tbody>${body}</tbody>
+      <tfoot><tr><td class="namec" style="background:#f0f4f0">Présents</td>${foot}<td></td></tr></tfoot>
+    </table></div>
+    <div class="grid-legend">
+      <span class="lg"><i style="background:var(--green-soft);border:1px solid #cbe6d6"></i> Présent (✓)</span>
+      <span class="lg"><i style="background:var(--red-soft);border:1px solid #f0c8c2"></i> Absent (✗)</span>
+      <span class="lg"><i style="background:#fff;border:1px solid var(--line-strong)"></i> Non pointé</span>
+      <span>· Cliquez une case pour basculer : vide → présent → absent → vide. ${dates.length} séances (vacances scolaires exclues).</span>
+    </div>`;
+}
+function cycleCell(pid,date){
+  const a=curPlanAct(); const cur=getAtt(a.nom,date,pid);
+  const next = cur===''?'P': cur==='P'?'A':'';
+  setAtt(a.nom,date,pid,next);
+  renderPlanning();
+}
+
+function renderSynthese(a,dates,members){
+  const box=document.getElementById('planning-content');
+  const today=ymd(new Date());
+  const passees=dates.filter(d=>d<=today);
+  if(!members.length){ box.innerHTML='<div class="creneau-empty">Aucun participant validé sur ce créneau.</div>'; return; }
+  // stats par participant
+  const stats=members.map(p=>{
+    let P=0,A=0;
+    dates.forEach(d=>{ const s=getAtt(a.nom,d,p.id); if(s==='P')P++; else if(s==='A')A++; });
+    const tot=P+A; const taux=tot?Math.round(P/tot*100):null;
+    return {p,P,A,tot,taux};
+  });
+  // totaux créneau
+  let totalP=0,totalA=0; stats.forEach(s=>{totalP+=s.P;totalA+=s.A;});
+  const seancesPointees = passees.filter(d=>members.some(p=>getAtt(a.nom,d,p.id))).length;
+  const moy = seancesPointees? Math.round(totalP/seancesPointees*10)/10 : 0;
+  const tauxGlobal = (totalP+totalA)? Math.round(totalP/(totalP+totalA)*100) : null;
+  const sorted=stats.slice().sort((x,y)=>(y.taux??-1)-(x.taux??-1) || (x.p.nom||"").localeCompare(y.p.nom||"",'fr'));
+  const rows=sorted.map((s,i)=>{
+    const tx = s.taux===null?'—':s.taux+' %';
+    const cls = s.taux===null?'':s.taux>=75?'chip ok':s.taux>=50?'chip warn':'chip bad';
+    const nonP = passees.length - s.tot; // séances passées non pointées pour cette personne
+    return `<tr>
+      <td class="nm-cell">${esc(s.p.nom)} <span class="pre">${esc(s.p.prenom)}</span></td>
+      <td style="text-align:center;color:var(--green);font-weight:700">${s.P}</td>
+      <td style="text-align:center;color:var(--red);font-weight:700">${s.A}</td>
+      <td style="text-align:center;color:var(--ink-soft)">${nonP>0?nonP:'—'}</td>
+      <td style="text-align:center">${s.taux===null?'<span class="muted">—</span>':`<span class="${cls}">${tx}</span>`}</td>
+    </tr>`;
+  }).join('');
+  box.innerHTML=`
+    <div class="stat-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="stat"><div class="num">${dates.length}</div><div class="lbl">Séances dans l'année</div></div>
+      <div class="stat"><div class="num">${seancesPointees}</div><div class="lbl">Séances pointées</div></div>
+      <div class="stat ok"><div class="num">${moy}</div><div class="lbl">Présents en moyenne</div></div>
+      <div class="stat ${tauxGlobal!==null&&tauxGlobal<60?'warn':'ok'}"><div class="num">${tauxGlobal===null?'—':tauxGlobal+'%'}</div><div class="lbl">Taux d'assiduité moyen</div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Participant</th><th style="text-align:center">Présences</th><th style="text-align:center">Absences</th><th style="text-align:center">Non pointé</th><th style="text-align:center">Assiduité</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+    <div class="grid-legend"><span>« Non pointé » = séances déjà passées sans pointage pour cette personne. L'assiduité = présences / (présences + absences).</span></div>`;
+}
+
+function printPlanning(){
+  const a=curPlanAct(); if(!a||a.weekday===null) { showToast("Choisissez un créneau et son jour","err"); return; }
+  const dates=sessionDates(a), members=membersOf(a.nom);
+  const area=document.getElementById('print-area');
+  if(planMode==='appel'){
+    const rows=members.map((p,i)=>`<tr><td style="width:26px">${i+1}</td><td>${esc(p.nom)} ${esc(p.prenom)}</td><td style="width:90px;text-align:center">☐ P&nbsp;&nbsp;☐ A</td></tr>`).join('');
+    area.innerHTML=`<h1 style="font-size:19px;margin-bottom:2px">Feuille d'appel — ${esc(a.nom)}</h1>
+      <div style="color:#555;margin-bottom:14px">${planSeance?fmtSeance(planSeance):''} — ${members.length} inscrits</div>
+      <table style="width:100%;font-size:13px;border-collapse:collapse" border="1" cellpadding="6">${rows}</table>`;
+  }else{
+    const head=dates.map(d=>`<th style="font-size:9px">${fmtShort(d)}</th>`).join('');
+    const body=members.map(p=>`<tr><td style="text-align:left;white-space:nowrap">${esc(p.nom)} ${esc(p.prenom)}</td>${dates.map(d=>{const s=getAtt(a.nom,d,p.id);return `<td>${s==='P'?'✓':s==='A'?'✗':''}</td>`;}).join('')}</tr>`).join('');
+    area.innerHTML=`<h1 style="font-size:18px;margin-bottom:2px">Planning annuel — ${esc(a.nom)}</h1>
+      <div style="color:#555;margin-bottom:12px">Saison ${esc(DATA.config.saison||'')} — ${dates.length} séances</div>
+      <table style="width:100%;font-size:10px;border-collapse:collapse;text-align:center" border="1" cellpadding="3"><thead><tr><th style="text-align:left">Participant</th>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  }
+  window.print();
+}
+function exportPlanningXLSX(){
+  const a=curPlanAct(); if(!a||a.weekday===null){ showToast("Choisissez un créneau et son jour","err"); return; }
+  const dates=sessionDates(a), members=membersOf(a.nom);
+  const head=[_H("N°"),_H("Nom"),_H("Prénom")].concat(dates.map(d=>_H(fmtShort(d)))).concat([_H("Présences"),_H("Taux")]);
+  const rows=[head];
+  members.forEach((p,i)=>{
+    let pres=0,tot=0;
+    const cells=dates.map(d=>{const s=getAtt(a.nom,d,p.id); if(s==='P'){pres++;tot++;return _T("P");} if(s==='A'){tot++;return _T("A");} return _T("");});
+    rows.push([_N(i+1),_T(p.nom),_T(p.prenom)].concat(cells).concat([_N(pres),_T(tot?Math.round(pres/tot*100)+" %":"—")]));
+  });
+  const cols=[4,16,14].concat(dates.map(()=>5)).concat([11,9]);
+  const sheet=sheetXML(rows,cols,true);
+  const buf=buildWorkbook([{name:"Planning "+a.nom,xml:sheet}]);
+  download(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),
+    "planning-"+a.nom.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+".xlsx");
+  showToast("Planning exporté en Excel","ok");
+}
+
+/* =========================================================
+   Navigation & utilitaires
+   ========================================================= */
+function showView(v, el){
+  currentView = v;
+  document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(v==='creneaux') renderCreneaux();
+  if(v==='planning'){ fillPlanSelectors(); setPlanMode(planMode); }
+  if(v==='backup'){ renderConfig(); renderSharedPanel(); }
+  if(v==='dash') renderDash();
+}
+function renderAll(){ renderDash(); renderParts(); }
+let toastT;
+function showToast(msg,type){
+  const t=document.getElementById('toast'); t.textContent=msg; t.className='show '+(type||'');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.className=t.className.replace('show',''),2600);
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeForm(); closeFiche(); } });
+
+/* =========================================================
+   Démarrage
+   ========================================================= */
+load();
+fillActSelects();
+renderConfig();
+renderAll();
+document.getElementById('saved-ind').textContent = "Données chargées";
+if(FS_SUPPORTED){ tryReconnect(); }
+</script>
+</body>
+</html>
